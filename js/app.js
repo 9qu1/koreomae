@@ -2,13 +2,13 @@
 //   ★サーバーから届くのは「その人から見た部屋」だけ。ほかの人の番号は発表まで届かない
 //   ★届くたびに全部を作り直さない: 場所ごとに「鍵」を作り、鍵が変わったときだけ作り直す
 //     （描きかけの絵・書きかけの文・開いた選択を消さないため。メモ realtime-sync-always-required の19）
-import { h, add, $, $$, clear, toast, copyText } from "./dom.js?v=d5761b7";
-import * as store from "./store.js?v=d5761b7";
-import { createRoomClient } from "./net.js?v=d5761b7";
-import { ROUNDS } from "./rounds.js?v=d5761b7";
-import { createMovie } from "./movie.js?v=d5761b7";
-import { howtoCard } from "./howto.js?v=d5761b7";
-import * as D from "./shared/data.js?v=d5761b7";
+import { h, add, $, $$, clear, toast, copyText } from "./dom.js?v=c28e625";
+import * as store from "./store.js?v=c28e625";
+import { createRoomClient } from "./net.js?v=c28e625";
+import { ROUNDS } from "./rounds.js?v=c28e625";
+import { createMovie } from "./movie.js?v=c28e625";
+import { howtoCard } from "./howto.js?v=c28e625";
+import * as D from "./shared/data.js?v=c28e625";
 
 const BASE = location.origin + location.pathname.replace(/[^/]*$/, "");
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -291,7 +291,7 @@ function renderLobby() {
     const bots = h("button", { type: "button", class: "btn ghost", id: "dev-bots" }, "🤖 仮のプレイヤーを3人足す（手元だけ）");
     bots.addEventListener("click", async () => {
       bots.disabled = true;
-      const mod = await import("./devbots.js?v=d5761b7");
+      const mod = await import("./devbots.js?v=c28e625");
       mod.addBots(V.code, Math.min(3, D.MAX_PLAYERS - count), V.members.map(x => x.name));
     });
     main.append(h("div", { class: "row-btns" }, bots));

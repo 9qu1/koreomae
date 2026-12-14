@@ -1,9 +1,9 @@
 // コレオマエ：課題ごとの説明（動く3コマ）。課題の前に、みんなが「わかった」を押すまで出す
 //   howtoCard(id) → { el, stop() }。3コマを自動でくり返す（押すと次のコマ）
 //   ★自作の小さな部品だけで描く（実際の画面に近い形：番号の札・結果の行・十字ボタン）
-import { h } from "./dom.js?v=d5761b7";
-import { challengeById, NUM_COLORS } from "./shared/data.js?v=d5761b7";
-import { drawSvg } from "./movie.js?v=d5761b7";
+import { h } from "./dom.js?v=c28e625";
+import { challengeById, NUM_COLORS } from "./shared/data.js?v=c28e625";
+import { drawSvg } from "./movie.js?v=c28e625";
 
 const tag = (n, cls = "") => h("span", { class: "num-tag " + cls }, n === 0 ? "コンピュータ" : `囚人${n}`);
 const pill = (t, cls = "") => h("span", { class: "ht-pill " + cls }, t);

@@ -1,7 +1,7 @@
 // コレオマエ：3D の課題の小さな音（その場で作る音だけ・音の素材は使わない）
 //   ・最初にボタンを押したときに鳴らせるようにする（ブラウザの決まり）
 //   ・🔇（store の mute）なら鳴らさない
-import * as store from "../store.js?v=d5761b7";
+import * as store from "../store.js?v=c28e625";
 
 let ctx = null;
 export const muted = () => store.load("mute", false);

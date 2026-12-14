@@ -1,7 +1,7 @@
 // コレオマエ：3D の課題の画面の上に重ねるもの（よーいの数字・役の知らせ・ボタン・音のオンオフ）
-import { h } from "../dom.js?v=d5761b7";
-import { START_SEC, TICK_MS } from "../shared/data.js?v=d5761b7";
-import * as sound from "./sound.js?v=d5761b7";
+import { h } from "../dom.js?v=c28e625";
+import { START_SEC, TICK_MS } from "../shared/data.js?v=c28e625";
+import * as sound from "./sound.js?v=c28e625";
 
 const START_TICKS = Math.round((START_SEC * 1000) / TICK_MS);
 

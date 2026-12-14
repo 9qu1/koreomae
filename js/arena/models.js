@@ -1,6 +1,6 @@
 // コレオマエ：3D の模型（囚人・看守・鬼・文字の札）。形は自作のかんたんなもの（参考にしたゲームの絵は使わない）
 //   模型の前は +z。目を前に付けて、どちらを向いているか分かるようにする
-import * as THREE from "./three.js?v=d5761b7";
+import * as THREE from "./three.js?v=c28e625";
 
 const SKIN = 0xf1c9a5;
 const geo = {

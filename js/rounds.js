@@ -2,16 +2,18 @@
 //   C（app.js が渡す）: { m: 試合の view, me, round, nameOf(id), others: 自分以外の人, nums, myNum,
 //                        submit(input, { onFail }), arts(idx) → Promise<{num: 絵}>, openModal(el), toast(msg) }
 //   ★結果は番号だけで出す（名前で出るのは「一番〇〇な人」の投票の相手だけ）
-import { h, toast } from "./dom.js?v=d5761b7";
-import { createPad, artCanvas, drawArt, replay } from "./pad.js?v=d5761b7";
-import { QBOX_MAX, TOWER_MAX, NUM_COLORS, BLEND_SPOTS } from "./shared/data.js?v=d5761b7";
+import { h, toast } from "./dom.js?v=c28e625";
+import { createPad, artCanvas, drawArt, replay } from "./pad.js?v=c28e625";
+import { QBOX_MAX, TOWER_MAX, NUM_COLORS, BLEND_SPOTS } from "./shared/data.js?v=c28e625";
 
 // 3D の課題は、その課題になったときだけ読み込む（three.js が大きいので）
+// ★後から読み込む部品にも、このファイルと同じ版の印（?v=）を付ける（GitHub Pages が古い部品を返して版が混ざらないように）
+const VQ = new URL(import.meta.url).search;
 const ARENA = { paint: ["./arena/paint.js", "mountPaint"], dark: ["./arena/dark.js", "mountDark"], blend: ["./arena/blend.js", "mountBlend"] };
 function arenaInput(C, id) {
   const wrap = h("div", { class: "arena-wrap" }, h("p", { class: "arena-loading" }, "3D を読み込み中…"));
   const [file, fn] = ARENA[id];
-  import(file).then(
+  import(file + VQ).then(
     mod => {
       if (!wrap.isConnected) return; // 読み込んでいるあいだに終わった
       wrap.textContent = "";
