@@ -2,9 +2,9 @@
 //   C（app.js が渡す）: { m: 試合の view, me, round, nameOf(id), others: 自分以外の人, nums, myNum,
 //                        submit(input, { onFail }), arts(idx) → Promise<{num: 絵}>, openModal(el), toast(msg) }
 //   ★結果は番号だけで出す（名前で出るのは「一番〇〇な人」の投票の相手だけ）
-import { h, toast } from "./dom.js?v=3013fd2";
-import { createPad, artCanvas, drawArt, replay } from "./pad.js?v=3013fd2";
-import { QBOX_MAX, TOWER_MAX, NUM_COLORS, BLEND_SPOTS, ODD_HINT_MAX, LIE_MAX, LETTER_MAX, LETTER_COUNT } from "./shared/data.js?v=3013fd2";
+import { h, toast } from "./dom.js?v=865230d";
+import { createPad, artCanvas, drawArt, replay } from "./pad.js?v=865230d";
+import { QBOX_MAX, TOWER_MAX, NUM_COLORS, BLEND_SPOTS, ODD_HINT_MAX, LIE_MAX, LETTER_MAX, LETTER_COUNT } from "./shared/data.js?v=865230d";
 
 // 3D の課題は、その課題になったときだけ読み込む（three.js が大きいので）
 // ★後から読み込む部品にも、このファイルと同じ版の印（?v=）を付ける（GitHub Pages が古い部品を返して版が混ざらないように）
@@ -446,31 +446,36 @@ export const ROUNDS = {
 
   vote: {
     input(C) {
+      // 自分にも入れられる（12/15 ユーザー）。並びは自分もふくめた全員
       const pick = choices(
-        C.others.map(p => ({ label: p.name, value: p.id })),
+        C.m.players.map(p => ({ label: p.id === C.you ? `${p.name}（自分）` : p.name, value: p.id })),
         { cls: "names" },
       );
-      return h("div", { class: "stack" }, h("p", { class: "prompt" }, C.round.data.prompt), pick.el, sendBtn(C, "この人に入れる", () => ({ id: need(pick.get(), "投票する人を選んでね") })));
+      return h("div", { class: "stack" }, h("p", { class: "prompt" }, C.round.data.prompt), h("p", { class: "center small muted" }, "自分に入れてもOK。結果は1位だけ出ます"), pick.el, sendBtn(C, "この人に入れる", () => ({ id: need(pick.get(), "投票する人を選んでね") })));
     },
     result(C, res) {
-      const max = Math.max(1, ...res.totals.map(t => t.votes));
+      // 1位だけ（12/15 ユーザー「1位だけ見えるようにして」）。前の版の記録（totals つき）も同じ形で出す
+      const top = res.top || [];
+      const votes = res.topVotes ?? Math.max(0, ...(res.totals || []).map(t => t.votes));
+      const winners = res.totals ? (res.rows || []).filter(r => r.to && top.includes(r.to)) : res.rows || [];
       return h(
         "div",
         { class: "stack" },
         h("p", { class: "prompt" }, res.prompt),
         h(
           "div",
-          { class: "res-card" },
-          res.totals
-            .sort((a, b) => b.votes - a.votes)
-            .map(t => h("div", { class: "bar-row" + (res.top.includes(t.id) ? " win" : "") }, h("span", { class: "bar-name" }, C.nameOf(t.id)), h("span", { class: "vbar", style: `--w:${(t.votes / max) * 100}%` }), h("b", null, `${t.votes}票`))),
+          { class: "res-card center" },
+          h("p", { class: "sub" }, top.length > 1 ? "1位（同じ票）" : "1位"),
+          top.length ? top.map(id => h("p", { class: "big-msg" }, "👑 ", C.nameOf(id), h("small", { class: "muted" }, ` ${votes}票`))) : h("p", { class: "muted" }, "だれも入れなかった"),
         ),
-        h(
-          "div",
-          { class: "res-card" },
-          h("p", { class: "sub" }, "だれがだれに入れた？"),
-          res.rows.map(r => h("div", { class: "line" }, numTag(r.num), " → ", r.to ? h("b", null, C.nameOf(r.to)) : h("span", { class: "muted" }, "入れなかった"), gain(res, r.num))),
-        ),
+        winners.length
+          ? h(
+              "div",
+              { class: "res-card" },
+              h("p", { class: "sub" }, "1位に入れた番号（自分に入れた人もいるかも）"),
+              winners.map(r => h("div", { class: "line" }, numTag(r.num), gain(res, r.num))),
+            )
+          : null,
       );
     },
   },

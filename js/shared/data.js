@@ -51,7 +51,7 @@ export const SCORE = {
 export const CHALLENGES = [
   { id: "survey", name: "二択アンケート", how: "5つの二択に答えてね。答えは番号つきで全員に出るよ", reward: "答えた人に 3コイン", steps: [{ key: "input", sec: 45 }] },
   { id: "draw", name: "番号つき画廊", how: "お題の絵を描いてね。番号つきで並ぶよ", reward: "描いた人に 4コイン", steps: [{ key: "input", sec: 90 }] },
-  { id: "vote", name: "一番〇〇な人", how: "お題に一番合う人に本名で投票してね。自分には入れられないよ", reward: "一番票を集めた人に入れた人に 3コイン（選ばれた人には入らない）", steps: [{ key: "input", sec: 30 }] },
+  { id: "vote", name: "一番〇〇な人", how: "お題に一番合う人に本名で投票してね。自分に入れてもいいよ。結果は1位だけ出るよ", reward: "1位の人に入れた番号に 3コイン（選ばれただけでは入らない）", steps: [{ key: "input", sec: 30 }] },
   { id: "tower", name: "積み上げタワー", how: "こっそり 0〜5個積んでね。合計が限界をこえたら崩れて、一番多く積んだ番号は 3コイン失うよ", reward: "崩れなければ、積んだ数だけコイン", steps: [{ key: "input", sec: 30 }] },
   { id: "qbox", name: "匿名質問箱", how: "聞きたい番号を選んで質問を書いてね。そのあと、届いた質問に答えるよ（ウソもOK）", reward: "答えた人に 3コイン", steps: [{ key: "ask", sec: 60 }, { key: "answer", sec: 60 }] },
   { id: "minority", name: "少数派が勝ち", how: "AかBを選んでね。少ないほうを選んだ人の勝ち", reward: "少ないほうに 5コイン（同じ数なら全員 1コイン）", steps: [{ key: "input", sec: 30 }] },
@@ -70,7 +70,7 @@ export const CHALLENGES = [
   { id: "blend", name: "まぎれ込み", how: "中庭のコンピュータの囚人にまぎれて、作業場所で作業してね。看守は怪しい囚人を「捕まえる」。まちがえると少し動けない", reward: "作業1つ 1コイン（3つまで）・捕まらなければ 3コイン・看守は捕まえた数×3", steps: [{ key: "play", sec: 93 }], rt: true },
   // ── 3D（12/14 夜に足した5つ） ──
   { id: "redlight", name: "看守がふりむいた", how: "看守が後ろを向いているあいだに進んでね。振り向いているときに動くとスタートに戻される", reward: "早くゴールした順に 6・4・3コイン（ゴールした人は 2）", steps: [{ key: "play", sec: 63 }], rt: true },
-  { id: "zombie", name: "ゾンビ脱獄", how: "はじめは1人だけゾンビ。ゾンビのとなりに行くと、自分もゾンビになるよ", reward: "最後まで人間なら 6コイン・ゾンビは仲間にした数×2", steps: [{ key: "play", sec: 78 }], rt: true },
+  { id: "zombie", name: "ゾンビ脱獄", how: "はじめのゾンビは1人（6人以上なら2人）。ゾンビのとなりに行くと、自分もゾンビになるよ", reward: "最後まで人間なら 6コイン・ゾンビは仲間にした数×2", steps: [{ key: "play", sec: 78 }], rt: true },
   { id: "mud", name: "泥だんご合戦", how: "向いている方へ泥だんごを投げてね。当たった人は少し動けない", reward: "当てた数だけコイン・一番当てた人に 3コイン", steps: [{ key: "play", sec: 63 }], rt: true },
   { id: "ice", name: "崩れる床", how: "氷の床がだんだん崩れていくよ。人にぶつかると押せる。落ちたら終わり", reward: "長く残った順に 6・4・3コイン（ほかは 1）", steps: [{ key: "play", sec: 63 }], rt: true },
   { id: "treasure", name: "相棒の宝さがし", how: "相棒の宝は見えるけど、自分の宝は見えないよ。VC で場所を教え合ってね（相棒は番号しか分からない）", reward: "自分の宝を見つけたら 5コイン・見つけてもらえた相棒に 3コイン", steps: [{ key: "play", sec: 93 }], rt: true },
@@ -135,6 +135,18 @@ export function shopPlan(R) {
 }
 export const JUDGE_SEC = 120;
 export const REGISTER_SEC = 120;
+/**
+ * 持ち時間の倍率（12/14 夜 ユーザー「各画面の時間制限をデフォで倍に」「ゲームの制限時間は倍率で選べるように」「最後の答える時間は3倍くらい」）
+ *   ・上に書いた秒数（課題の steps の sec も）× TIME_BASE が「ふつう（1倍）」。判決だけ × JUDGE_TIME_BASE
+ *   ・待合室でホストが TIME_X から選ぶ（ふつうに掛ける）
+ *   ・3D の課題の遊ぶ時間（rt）と、はじめの説明ムービーは長さが決まった中身なので、倍率を掛けない
+ */
+export const TIME_BASE = 2;
+export const JUDGE_TIME_BASE = 3;
+export const TIME_X = [0.5, 1, 1.5, 2];
+export const TIME_X_DEFAULT = 1;
+export const timeXLabel = x => `${x}倍` + (x === 1 ? "（ふつう）" : x < 1 ? "（はやい）" : x >= 2 ? "（のんびり）" : "");
+export const cleanTimeX = x => (TIME_X.includes(Number(x)) ? Number(x) : TIME_X_DEFAULT);
 
 // ── お題 ──
 export const SURVEY_PICK = 5;

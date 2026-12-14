@@ -2,13 +2,13 @@
 //   ★サーバーから届くのは「その人から見た部屋」だけ。ほかの人の番号は発表まで届かない
 //   ★届くたびに全部を作り直さない: 場所ごとに「鍵」を作り、鍵が変わったときだけ作り直す
 //     （描きかけの絵・書きかけの文・開いた選択を消さないため。メモ realtime-sync-always-required の19）
-import { h, add, $, $$, clear, toast, copyText } from "./dom.js?v=3013fd2";
-import * as store from "./store.js?v=3013fd2";
-import { createRoomClient } from "./net.js?v=3013fd2";
-import { ROUNDS, mailLine } from "./rounds.js?v=3013fd2";
-import { createMovie } from "./movie.js?v=3013fd2";
-import { howtoCard, createShowcase } from "./howto.js?v=3013fd2";
-import * as D from "./shared/data.js?v=3013fd2";
+import { h, add, $, $$, clear, toast, copyText } from "./dom.js?v=865230d";
+import * as store from "./store.js?v=865230d";
+import { createRoomClient } from "./net.js?v=865230d";
+import { ROUNDS, mailLine } from "./rounds.js?v=865230d";
+import { createMovie } from "./movie.js?v=865230d";
+import { howtoCard, createShowcase } from "./howto.js?v=865230d";
+import * as D from "./shared/data.js?v=865230d";
 
 const BASE = location.origin + location.pathname.replace(/[^/]*$/, "");
 /** 課題の並びをまぜる（欲ばり金庫はサーバーがいつも最後にする） */
@@ -138,7 +138,7 @@ function render() {
     $("#tabs").hidden = true;
     $("#accuse-fab").hidden = true;
     renderBar();
-    keyed("main", "lobby|" + JSON.stringify([V.members, V.hostId, V.rounds, V.you, V.movie]), renderLobby);
+    keyed("main", "lobby|" + JSON.stringify([V.members, V.hostId, V.rounds, V.you, V.movie, V.timeX]), renderLobby);
     return;
   }
   renderMatch();
@@ -308,6 +308,30 @@ function renderLobby() {
       h("div", { class: "row-btns" }, h("button", { type: "button", class: "btn", id: "movie-open", onclick: openMovie }, "▶ 遊び方ムービーを見る")),
     ),
   );
+  // 持ち時間の倍率（ふつう＝前の2倍。3D の課題の遊ぶ時間は変わらない）
+  const tx = V.timeX ?? D.TIME_X_DEFAULT;
+  main.append(
+    h(
+      "div",
+      { class: "card" },
+      h("h2", null, "持ち時間"),
+      h(
+        "label",
+        { class: "time-row" },
+        h("span", null, h("b", null, "答える・描く・お買い物の時間"), h("small", null, host ? "長くすると、ゆっくり考えられます（判決はさらに長め）" : "ホストが選んでいます")),
+        h(
+          "select",
+          {
+            id: "time-x",
+            disabled: !host,
+            onchange: e => send("room:time", { x: Number(e.target.value) }, { onFail: () => (e.target.value = String(tx)) }),
+          },
+          D.TIME_X.map(x => h("option", { value: String(x), selected: x === tx }, D.timeXLabel(x))),
+        ),
+      ),
+      h("p", { class: "small muted" }, "3D の課題の遊ぶ時間は変わりません。"),
+    ),
+  );
   main.append(
     h(
       "div",
@@ -321,7 +345,7 @@ function renderLobby() {
     const bots = h("button", { type: "button", class: "btn ghost", id: "dev-bots" }, "🤖 仮のプレイヤーを3人足す（手元だけ）");
     bots.addEventListener("click", async () => {
       bots.disabled = true;
-      const mod = await import("./devbots.js?v=3013fd2");
+      const mod = await import("./devbots.js?v=865230d");
       mod.addBots(V.code, Math.min(3, D.MAX_PLAYERS - count), V.members.map(x => x.name));
     });
     main.append(h("div", { class: "row-btns" }, bots));
@@ -413,10 +437,10 @@ function showNumCard(num, mid) {
 const waitText = ids => {
   const m = V.match;
   // 課題のあいだは人数だけ届く（だれが出したかは分からない）
-  if (typeof ids === "number") return `${m.round?.step === "intro" ? "準備OKの人" : "出した人"} ${ids}/${m.players.length}`;
+  const word = m.phase === "movie" ? "見おわった人" : m.phase === "register" ? "登録した人" : m.phase === "judge" ? "判決を出した人" : m.round?.step === "intro" ? "準備OKの人" : "出した人";
+  if (typeof ids === "number") return `${word} ${ids}/${m.players.length}`;
   const done = new Set(ids);
   const left = m.players.filter(p => !done.has(p.id));
-  const word = m.phase === "movie" ? "見おわった人" : m.phase === "register" ? "登録した人" : m.phase === "judge" ? "判決を出した人" : "出した人";
   return `${word} ${done.size}/${m.players.length}` + (left.length ? `\u3000まだ：${left.map(p => p.name).join("、")}` : "");
 };
 const hostNext = (label, ask) => {
@@ -894,7 +918,7 @@ $("#accuse-fab").addEventListener("click", () => {
   const done = new Set((me.accused || []).map(a => a.num));
   const nums = (m.coinsByNum || []).map(x => x.num).filter(n => n !== me.num && !done.has(n));
   if (!nums.length) return toast("全部の番号をもう告発しました");
-  const bonus = m.phase === "round" ? Math.max(0, m.rounds.length - m.roundIdx - 1) : 0;
+  const bonus = m.phase === "round" ? Math.max(0, m.rounds.length - m.roundIdx - 1) : m.phase === "shop" && m.shop?.kind === "mid" ? Math.max(0, m.rounds.length - (m.shop.next ?? m.rounds.length)) : 0;
   const np = numPicker(nums);
   const pp = choiceRow(
     m.players.map(p => ({ label: p.id === V.you ? `${p.name}（自分・かく乱）` : p.name, value: p.id })),

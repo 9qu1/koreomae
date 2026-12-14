@@ -1,7 +1,7 @@
 // 囚人番号X：3D の課題の小さな音（その場で作る音だけ・音の素材は使わない）
 //   ・最初にボタンを押したときに鳴らせるようにする（ブラウザの決まり）
 //   ・🔇（store の mute）なら鳴らさない
-import * as store from "../store.js?v=3013fd2";
+import * as store from "../store.js?v=865230d";
 
 let ctx = null;
 export const muted = () => store.load("mute", false);

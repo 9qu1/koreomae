@@ -412,6 +412,21 @@ select:focus {
   display: block;
   color: var(--muted);
 }
+/* 持ち時間の倍率 */
+.time-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.time-row small {
+  display: block;
+  color: var(--muted);
+}
+.time-row select {
+  width: auto;
+  flex: 0 0 auto;
+}
 .notice p {
   font-size: 0.9rem;
 }

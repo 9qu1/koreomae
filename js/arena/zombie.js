@@ -1,12 +1,12 @@
 // 囚人番号X：ゾンビ脱獄 の 3D 画面
 //   ・夕方の中庭。ゾンビは緑の肌で腕を前に出す。ゾンビのとなりに行くとゾンビになる（サーバーが判定）
-import * as THREE from "./three.js?v=3013fd2";
-import { createStage, createActors, buildWalls } from "./stage.js?v=3013fd2";
-import { numbered, zombie, ring } from "./models.js?v=3013fd2";
-import { countdown, banner, topRight, flash, unlockOnTouch } from "./common.js?v=3013fd2";
-import * as sound from "./sound.js?v=3013fd2";
-import { NUM_COLORS, TICK_MS } from "../shared/data.js?v=3013fd2";
-import { h } from "../dom.js?v=3013fd2";
+import * as THREE from "./three.js?v=865230d";
+import { createStage, createActors, buildWalls } from "./stage.js?v=865230d";
+import { numbered, zombie, ring } from "./models.js?v=865230d";
+import { countdown, banner, topRight, flash, unlockOnTouch } from "./common.js?v=865230d";
+import * as sound from "./sound.js?v=865230d";
+import { NUM_COLORS, TICK_MS } from "../shared/data.js?v=865230d";
+import { h } from "../dom.js?v=865230d";
 
 export function mountZombie(host, C) {
   const { w, h: H, walls } = C.data;

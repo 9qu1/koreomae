@@ -2,8 +2,8 @@
 //   ・座標は 0〜1000 の整数にそろえて送る（画面の大きさがちがっても同じ絵になる）
 //   ・線は自動でなめらかに（点を間引いて、少しならす）・太めの筆 → マウスと指の差を小さくする
 //   ・描くときも見せるときも同じ描き方（drawArt）を使う
-import { h } from "./dom.js?v=3013fd2";
-import { ART_COLORS, ART_MAX_POINTS, ART_SIZE } from "./shared/data.js?v=3013fd2";
+import { h } from "./dom.js?v=865230d";
+import { ART_COLORS, ART_MAX_POINTS, ART_SIZE } from "./shared/data.js?v=865230d";
 
 const MIN_STEP = 7; // これより近い点は捨てる（0〜1000 の目盛りで）
 const EASE = 0.45; // ならし（0 で無し・1 で動かない）

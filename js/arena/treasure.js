@@ -1,13 +1,13 @@
 // 囚人番号X：相棒の宝さがし の 3D 画面
 //   ・昼の迷路。A〜F の看板がある。自分には「相棒の宝」だけが見える（自分の宝は見えない）
 //   ★宝の場所は C.mine（その人にだけ届く）。みんなに配る位置の知らせには入っていない
-import * as THREE from "./three.js?v=3013fd2";
-import { createStage, createActors, buildWalls, addDaylight } from "./stage.js?v=3013fd2";
-import { numbered, ring, chest, label } from "./models.js?v=3013fd2";
-import { countdown, banner, topRight, flash, unlockOnTouch } from "./common.js?v=3013fd2";
-import * as sound from "./sound.js?v=3013fd2";
-import { NUM_COLORS } from "../shared/data.js?v=3013fd2";
-import { h } from "../dom.js?v=3013fd2";
+import * as THREE from "./three.js?v=865230d";
+import { createStage, createActors, buildWalls, addDaylight } from "./stage.js?v=865230d";
+import { numbered, ring, chest, label } from "./models.js?v=865230d";
+import { countdown, banner, topRight, flash, unlockOnTouch } from "./common.js?v=865230d";
+import * as sound from "./sound.js?v=865230d";
+import { NUM_COLORS } from "../shared/data.js?v=865230d";
+import { h } from "../dom.js?v=865230d";
 
 export function mountTreasure(host, C) {
   const { w, h: H, walls, signs } = C.data;
@@ -69,6 +69,12 @@ export function mountTreasure(host, C) {
       count(f.t);
       for (const ev of f.ev || []) {
         if (ev.t !== "found") continue;
+        // 相棒が自分の宝を見つけたら、こちらの画面の宝箱も消す（mine は配り直されないので、知らせで直す）
+        if (see && ev.num === see.num && !see.found) {
+          see = { ...see, found: true };
+          placeChest();
+          showInfo();
+        }
         if (ev.eid === C.mine.eid) {
           flash(stage.hud, "宝を見つけた！", "good");
           sound.blip(1200);

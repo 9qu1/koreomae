@@ -1,9 +1,9 @@
 // 囚人番号X：課題ごとの説明（動く3コマ）。課題の前に、みんなが「わかった」を押すまで出す
 //   howtoCard(id) → { el, stop() }。3コマを自動でくり返す（押すと次のコマ）
 //   ★自作の小さな部品だけで描く（実際の画面に近い形：番号の札・結果の行・十字ボタン）
-import { h } from "./dom.js?v=3013fd2";
-import { challengeById, NUM_COLORS } from "./shared/data.js?v=3013fd2";
-import { drawSvg } from "./movie.js?v=3013fd2";
+import { h } from "./dom.js?v=865230d";
+import { challengeById, NUM_COLORS } from "./shared/data.js?v=865230d";
+import { drawSvg } from "./movie.js?v=865230d";
 
 const tag = (n, cls = "") => h("span", { class: "num-tag " + cls }, n === 0 ? "コンピュータ" : `囚人${n}`);
 const pill = (t, cls = "") => h("span", { class: "ht-pill " + cls }, t);
@@ -59,7 +59,7 @@ const H = {
     ["早くゴールした順にコイン", () => col(row(pad(), h("p", { class: "ht-note" }, "十字ボタン・矢印キー")), coin("1位 🪙6・2位 🪙4・3位 🪙3"))],
   ],
   zombie: [
-    ["はじめは1人だけゾンビ（少し待ってから動く）", () => h("div", { class: "ht-zb" }, h("span", { class: "z" }), h("span", { class: "hu" }), h("span", { class: "hu b" }))],
+    ["はじめのゾンビは1人・6人以上なら2人（少し待ってから動く）", () => h("div", { class: "ht-zb" }, h("span", { class: "z" }), h("span", { class: "hu" }), h("span", { class: "hu b" }))],
     ["ゾンビのとなりに行くと、ゾンビになる", () => h("div", { class: "ht-zb near" }, h("span", { class: "z" }), h("span", { class: "hu" }), h("b", { class: "ht-boo mv-pop d2" }, "ぎゃー"))],
     ["最後まで人間なら 🪙6・ゾンビは仲間にした数×2", () => col(row(pad(), h("p", { class: "ht-note" }, "悲鳴で、だれが何番かバレるかも")))],
   ],
@@ -89,9 +89,9 @@ const H = {
     ["絵のクセで「これお前だろ！」", () => col(bubble("この家の描き方、ぜったい あいつ"))],
   ],
   vote: [
-    ["お題に合う人に本名で投票（自分には入れられない）", () => row(pill("Aさん"), pill("Bさん", "on tap"), pill("Cさん"))],
-    ["だれがだれに入れたかが番号で出る", () => col(row(tag(2), " → ", h("b", null, "Bさん")), row(tag(4), " → ", h("b", null, "Cさん")))],
-    ["入れた相手＝その番号の人ではない", () => col(h("p", { class: "ht-note" }, "囚人2 は Bさんではない！"), coin("一番の人に入れた番号に 🪙3"))],
+    ["お題に合う人に本名で投票（自分に入れてもいい）", () => row(pill("Aさん"), pill("Bさん", "on tap"), pill("自分"))],
+    ["結果は1位だけ出る", () => col(h("p", { class: "ht-note" }, "👑 1位 Bさん（3票）"))],
+    ["1位に入れた番号に 🪙3", () => col(row(tag(2), tag(4), tag(5)), coin("このなかに Bさん本人がいるかも？"))],
   ],
   tower: [
     ["こっそり 0〜5個 積む", () => h("div", { class: "ht-tower" }, Array.from({ length: 6 }, (_, i) => h("span", { style: `--i:${i}` })))],
