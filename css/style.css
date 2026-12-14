@@ -822,6 +822,8 @@ table.memo {
 .memo tbody th {
   width: 3.2em;
   color: var(--accent);
+  white-space: nowrap;
+  font-size: 0.78rem;
 }
 .memo td {
   cursor: pointer;
@@ -2126,4 +2128,367 @@ body.in-arena {
   border-color: var(--accent);
   color: var(--text);
   background: rgba(255, 122, 26, 0.14);
+}
+
+/* ── 12/14 夜に足した 2D の課題 ── */
+.odd-word {
+  color: var(--accent);
+  font-size: 1.4rem;
+}
+.choices.lie .choice {
+  flex: 1 1 100%;
+  text-align: left;
+  font-weight: 600;
+}
+.lie-line {
+  margin: 4px 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 0.92rem;
+}
+.lie-line.is-lie {
+  background: rgba(255, 90, 78, 0.18);
+  color: #ffb3ad;
+  font-weight: 800;
+}
+.mail {
+  border-bottom: 1px dashed var(--line);
+  padding: 6px 0;
+}
+.map-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 50%, #2d303a, #1d1f25);
+  border: 1px solid var(--line);
+  touch-action: none;
+  cursor: crosshair;
+  overflow: hidden;
+}
+.map-axis {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.18);
+}
+.map-axis.h {
+  left: 6%;
+  right: 6%;
+  top: 50%;
+  height: 2px;
+}
+.map-axis.v {
+  top: 6%;
+  bottom: 6%;
+  left: 50%;
+  width: 2px;
+}
+.map-l {
+  position: absolute;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #ffd27a;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+.map-l.x0 {
+  left: 4px;
+  top: 50%;
+  transform: translateY(-140%);
+}
+.map-l.x1 {
+  right: 4px;
+  top: 50%;
+  transform: translateY(-140%);
+}
+.map-l.y0 {
+  top: 4px;
+  left: 50%;
+  transform: translateX(8px);
+}
+.map-l.y1 {
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(8px);
+}
+.map-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: #555a66;
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border: 2px solid rgba(0, 0, 0, 0.4);
+  animation: mv-pop 0.4s both;
+}
+.map-dot.mine {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* 看守がふりむいた の合図 */
+.rl-sign {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 900;
+  font-size: 1.15rem;
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: #fff;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.rl-sign.go {
+  background: #2f9e57;
+}
+.rl-sign.turn {
+  background: #e09b1a;
+  animation: mv-tap 0.3s infinite;
+}
+.rl-sign.look {
+  background: #d93a2f;
+  font-size: 1.3rem;
+}
+
+/* 12/14 夜に足した課題の説明の部品 */
+.ht-runner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 900;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ht-rl {
+  position: relative;
+  width: 200px;
+  height: 150px;
+  background: #bdb7a8;
+  border-radius: 8px;
+  border-top: 8px solid #3ec27a;
+  border-bottom: 8px solid #e5484d;
+}
+.ht-guard {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #24345c;
+  color: #fff;
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+}
+.ht-guard.back::after {
+  content: " 🔙";
+}
+.ht-guard.look {
+  background: #d93a2f;
+}
+.ht-rl .ht-runner {
+  position: absolute;
+  bottom: 6px;
+  left: 50px;
+  animation: ht-up 2.6s 0.3s forwards ease-out;
+}
+.ht-rl .ht-runner.go2 {
+  left: 120px;
+  animation-duration: 3.2s;
+}
+.ht-rl .ht-runner.stop {
+  bottom: 60px;
+  animation: none;
+}
+.ht-rl .ht-runner.back {
+  left: 120px;
+  bottom: 70px;
+  animation: ht-down 0.6s 0.9s forwards ease-in;
+}
+@keyframes ht-up {
+  to {
+    bottom: 70px;
+  }
+}
+@keyframes ht-down {
+  to {
+    bottom: 6px;
+  }
+}
+.ht-zb {
+  position: relative;
+  width: 220px;
+  height: 130px;
+  background: #7a6e70;
+  border-radius: 10px;
+}
+.ht-zb span {
+  position: absolute;
+  top: 50px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+.ht-zb .z {
+  left: 20px;
+  background: #4f7d4a;
+  box-shadow: 0 0 0 3px #9fc28a;
+}
+.ht-zb .hu {
+  left: 150px;
+  background: var(--accent);
+}
+.ht-zb .hu.b {
+  left: 190px;
+  top: 90px;
+}
+.ht-zb.near .z {
+  animation: ht-zchase 1.4s 0.2s forwards ease-in;
+}
+.ht-zb.near .hu:not(.b) {
+  animation: ht-turn 0.3s 1.6s forwards;
+}
+@keyframes ht-zchase {
+  to {
+    left: 118px;
+  }
+}
+@keyframes ht-turn {
+  to {
+    background: #4f7d4a;
+    box-shadow: 0 0 0 3px #9fc28a;
+  }
+}
+.ht-mud {
+  position: relative;
+  width: 220px;
+  height: 60px;
+}
+.ht-mud .ht-runner {
+  position: absolute;
+  top: 16px;
+  left: 6px;
+}
+.ht-mud .ht-runner.far {
+  left: 186px;
+}
+.ht-mud .ht-runner.hit {
+  background: #5a3b1e;
+  color: #fff;
+}
+.ht-mud .ball {
+  position: absolute;
+  top: 24px;
+  left: 36px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #5a3b1e;
+  animation: ht-ball 1.2s 0.4s infinite linear;
+}
+@keyframes ht-ball {
+  to {
+    left: 180px;
+  }
+}
+.ht-ice {
+  display: grid;
+  grid-template-columns: repeat(5, 26px);
+  gap: 3px;
+  padding: 10px;
+  background: #2a7fb8;
+  border-radius: 10px;
+}
+.ht-ice span {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  background: #dff4ff;
+}
+.ht-ice span.crack {
+  background: #ff8a80;
+  animation: mv-tap 0.4s infinite;
+}
+.ht-ice span.gone {
+  background: transparent;
+}
+.ht-runner.fall {
+  animation: ht-fall 0.8s 0.8s forwards ease-in;
+}
+@keyframes ht-fall {
+  to {
+    transform: translate(40px, 40px) scale(0.3);
+    opacity: 0;
+  }
+}
+.ht-chest {
+  font-size: 2.4rem;
+}
+.ht-map {
+  position: relative;
+  width: 160px;
+  height: 140px;
+  border-radius: 10px;
+  background: #2d303a;
+  border: 1px solid var(--line);
+}
+.ht-map span {
+  position: absolute;
+  top: 50%;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #ffd27a;
+}
+.ht-map .x0 {
+  left: 4px;
+}
+.ht-map .x1 {
+  right: 4px;
+}
+.ht-map i {
+  position: absolute;
+  font-style: normal;
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 900;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: mv-pop 0.4s both;
+}
+.ht-map .d1 {
+  left: 110px;
+  top: 30px;
+  animation-delay: 0.3s;
+}
+.ht-map .d2 {
+  left: 30px;
+  top: 90px;
+  background: #555a66;
+  color: #fff;
+  animation-delay: 0.8s;
+}
+.ht-map .d3 {
+  left: 70px;
+  top: 20px;
+  background: #555a66;
+  color: #fff;
+  animation-delay: 1.2s;
 }

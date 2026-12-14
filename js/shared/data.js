@@ -4,7 +4,7 @@
 
 export const GAME_NAME = "囚人番号X";
 export const MIN_PLAYERS = 3;
-export const MAX_PLAYERS = 8;
+export const MAX_PLAYERS = 10; // 12/14 夜 ユーザー「入れる人数を10人までに」
 export const START_COINS = 10;
 
 /** 事前の登録で聞く質問（試合ごとに REG_PICK 個を選ぶ・全員が同じ質問に答える） */
@@ -58,10 +58,22 @@ export const CHALLENGES = [
   { id: "write", name: "手書き", how: "お題の言葉を手で書いてね。書き順もあとで再生されるよ", reward: "書いた人に 3コイン", steps: [{ key: "input", sec: 40 }] },
   { id: "dilemma", name: "囚人のジレンマ", how: "相手の番号と組になって「協力」か「裏切り」を選んでね", reward: "2人とも協力 3・裏切った人 5／裏切られた人 0・2人とも裏切り 1", steps: [{ key: "input", sec: 30 }] },
   { id: "twothirds", name: "平均の3分の2", how: "0〜100の数を1つ選んでね。全員の平均の3分の2に一番近い人の勝ち", reward: "一番近い人に 5コイン", steps: [{ key: "input", sec: 30 }] },
+  // ── 2D（12/14 夜に足した5つ） ──
+  { id: "portrait", name: "似顔絵の宿題", how: "ひそかに決まった1人（本名）の似顔絵を描くよ。そのあと、みんなの絵が「だれを描いたか」を当ててね", reward: "当てた数だけコイン・描いた人は、当ててもらえた数だけコイン", steps: [{ key: "draw", sec: 90 }, { key: "guess", sec: 45 }] },
+  { id: "oddword", name: "ひとりだけちがうお題", how: "1つの番号だけ、お題が少しちがうよ（自分がそうかは分からない）。お題についての一言を書いて、ちがう番号を投票で当ててね", reward: "ちがう番号に入れた人に 3コイン・見つからなかったらその番号に 5コイン", steps: [{ key: "hint", sec: 45 }, { key: "vote", sec: 35 }] },
+  { id: "twolie", name: "ウソ1つ自己紹介", how: "自分のことを3つ書いて、そのうち1つだけウソにしてね。そのあと、ほかの番号のウソを当てるよ", reward: "当てた数だけコイン・だませた数だけコイン", steps: [{ key: "write", sec: 75 }, { key: "guess", sec: 50 }] },
+  { id: "letters", name: "密書", how: "番号を選んで、匿名の手紙を3通まで送れるよ。届いた手紙には返事を書ける。中身は送った人と受け取った人だけ", reward: "送った手紙1通 1コイン・返事1通 1コイン（3つまで）", steps: [{ key: "write", sec: 75 }, { key: "reply", sec: 55 }] },
+  { id: "map", name: "相性マップ", how: "2本の軸の地図に、自分の好みの点を置いてね。全員の点が番号つきで出るよ", reward: "置いた人に 3コイン", steps: [{ key: "input", sec: 35 }] },
   // ── 3D（動く課題）。play のあいだは、みんなの位置をサーバーが動かして配る ──
   { id: "paint", name: "陣取り", how: "歩いた線で囲むと、中が全部自分の色になるよ。ほかの人の線を踏むと、その線は消える", reward: "塗った広さに応じてコイン", steps: [{ key: "play", sec: 63 }], rt: true },
   { id: "dark", name: "消灯後", how: "停電した夜の監獄でかくれんぼ。鬼は後ろから近づいて「おどかす」。逃げる人はライトで照らせるけど、光ると見つかりやすい", reward: "逃げ切ったら 5コイン・鬼は捕まえた数×2", steps: [{ key: "play", sec: 78 }], rt: true },
   { id: "blend", name: "まぎれ込み", how: "中庭のコンピュータの囚人にまぎれて、作業場所で作業してね。看守は怪しい囚人を「捕まえる」。まちがえると少し動けない", reward: "作業1つ 1コイン（3つまで）・捕まらなければ 3コイン・看守は捕まえた数×3", steps: [{ key: "play", sec: 93 }], rt: true },
+  // ── 3D（12/14 夜に足した5つ） ──
+  { id: "redlight", name: "看守がふりむいた", how: "看守が後ろを向いているあいだに進んでね。振り向いているときに動くとスタートに戻される", reward: "早くゴールした順に 6・4・3コイン（ゴールした人は 2）", steps: [{ key: "play", sec: 63 }], rt: true },
+  { id: "zombie", name: "ゾンビ脱獄", how: "はじめは1人だけゾンビ。ゾンビのとなりに行くと、自分もゾンビになるよ", reward: "最後まで人間なら 6コイン・ゾンビは仲間にした数×2", steps: [{ key: "play", sec: 78 }], rt: true },
+  { id: "mud", name: "泥だんご合戦", how: "向いている方へ泥だんごを投げてね。当たった人は少し動けない", reward: "当てた数だけコイン・一番当てた人に 3コイン", steps: [{ key: "play", sec: 63 }], rt: true },
+  { id: "ice", name: "崩れる床", how: "氷の床がだんだん崩れていくよ。人にぶつかると押せる。落ちたら終わり", reward: "長く残った順に 6・4・3コイン（ほかは 1）", steps: [{ key: "play", sec: 63 }], rt: true },
+  { id: "treasure", name: "相棒の宝さがし", how: "相棒の宝は見えるけど、自分の宝は見えないよ。VC で場所を教え合ってね（相棒は番号しか分からない）", reward: "自分の宝を見つけたら 5コイン・見つけてもらえた相棒に 3コイン", steps: [{ key: "play", sec: 93 }], rt: true },
   { id: "greed", name: "欲ばり金庫", how: "手持ちのコインから好きなだけ入れてね。2倍になって返ってくるけど、一番多く入れた人（同じ額ならその全員）は半分しか返ってこないよ", reward: "入れた分が2倍（一番の人は半分）", steps: [{ key: "input", sec: 40 }], last: true },
 ];
 export const challengeById = id => CHALLENGES.find(c => c.id === id) || null;
@@ -75,8 +87,39 @@ export const DARK_BATTERY_SEC = 40; // ライトの電池（つけっぱなし�
 export const BLEND_TASK_SEC = 3; // まぎれ込み: 作業場所に止まって何秒で作業1つ
 export const BLEND_STUN_SEC = 3; // まぎれ込み: コンピュータを捕まえたら動けない秒数
 export const BLEND_SPOTS = ["洗濯場", "食堂", "図書室", "運動場", "掃除用具"];
+export const TREASURE_SIGNS = ["A", "B", "C", "D", "E", "F"];
+
+// ── 2D（12/14 夜に足した5つ）のお題 ──
+export const ODD_WORDS = [
+  ["りんご", "なし"],
+  ["ラーメン", "うどん"],
+  ["海", "プール"],
+  ["犬", "たぬき"],
+  ["サッカー", "バスケ"],
+  ["カレー", "シチュー"],
+  ["コンビニ", "スーパー"],
+  ["電車", "バス"],
+  ["映画館", "遊園地"],
+  ["お寿司", "焼肉"],
+  ["雪", "雨"],
+  ["ゲーム機", "スマホ"],
+];
+export const ODD_HINT_MAX = 12;
+export const LIE_MAX = 40;
+export const LETTER_MAX = 60;
+export const LETTER_COUNT = 3;
+export const MAP_AXES = [
+  ["甘い", "辛い"],
+  ["朝型", "夜型"],
+  ["インドア", "アウトドア"],
+  ["計画派", "気分派"],
+  ["寒がり", "暑がり"],
+  ["さびしがり", "ひとり好き"],
+  ["節約家", "使っちゃう"],
+  ["文系", "理系"],
+];
 /** 陣取りの色（囚人番号ごと） */
-export const NUM_COLORS = ["#777", "#e5484d", "#3e8cf0", "#30a46c", "#f5d90a", "#8e4ec6", "#ff8b3d", "#12a594", "#e93d82"];
+export const NUM_COLORS = ["#777", "#e5484d", "#3e8cf0", "#30a46c", "#f5d90a", "#8e4ec6", "#ff8b3d", "#12a594", "#e93d82", "#a1785c", "#9bd13b"];
 
 /** 持ち時間（秒）。説明はみんなが「わかった」を押せば、待たずに進む */
 export const MOVIE_SEC = 150; // はじめの説明ムービー

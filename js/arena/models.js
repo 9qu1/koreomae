@@ -1,6 +1,6 @@
 // 囚人番号X：3D の模型（囚人・看守・鬼・文字の札）。形は自作のかんたんなもの（参考にしたゲームの絵は使わない）
 //   模型の前は +z。目を前に付けて、どちらを向いているか分かるようにする
-import * as THREE from "./three.js?v=67bdb27";
+import * as THREE from "./three.js?v=3013fd2";
 
 const SKIN = 0xf1c9a5;
 const geo = {
@@ -127,4 +127,38 @@ export function glow(color = "#ffe9a8", size = 1.6) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   s.scale.set(size, size, 1);
   return s;
+}
+
+/** ゾンビ（緑の肌・前に出した腕）。num を付けると背中に番号 */
+export function zombie({ num = 0 } = {}) {
+  const g = prisoner({ color: 0x4f7d4a, num });
+  g.children[1].material = new THREE.MeshLambertMaterial({ color: 0x9fc28a }); // 頭
+  const armGeo = new THREE.BoxGeometry(0.1, 0.1, 0.42);
+  const armMat = new THREE.MeshLambertMaterial({ color: 0x9fc28a });
+  for (const sx of [-0.2, 0.2]) {
+    const a = new THREE.Mesh(armGeo, armMat);
+    a.position.set(sx, 0.78, 0.3);
+    g.add(a);
+  }
+  return g;
+}
+
+/** 宝箱 */
+export function chest() {
+  const g = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.42), new THREE.MeshLambertMaterial({ color: 0x9a6324 }));
+  box.position.y = 0.2;
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.12, 0.46), new THREE.MeshLambertMaterial({ color: 0xd4a017 }));
+  lid.position.y = 0.46;
+  g.add(box, lid);
+  return g;
+}
+
+/** 番号の札が頭の上に浮いた囚人（陣取り・看守がふりむいた などで使う） */
+export function numbered(num, color) {
+  const g = prisoner({ color, num });
+  const tag = label(`囚人${num}`, { bg: typeof color === "number" ? `#${color.toString(16).padStart(6, "0")}` : color, color: "#111", scale: 0.6 });
+  tag.position.y = 1.6;
+  g.add(tag);
+  return g;
 }

@@ -2,15 +2,17 @@
 //   ★サーバーから届くのは「その人から見た部屋」だけ。ほかの人の番号は発表まで届かない
 //   ★届くたびに全部を作り直さない: 場所ごとに「鍵」を作り、鍵が変わったときだけ作り直す
 //     （描きかけの絵・書きかけの文・開いた選択を消さないため。メモ realtime-sync-always-required の19）
-import { h, add, $, $$, clear, toast, copyText } from "./dom.js?v=67bdb27";
-import * as store from "./store.js?v=67bdb27";
-import { createRoomClient } from "./net.js?v=67bdb27";
-import { ROUNDS } from "./rounds.js?v=67bdb27";
-import { createMovie } from "./movie.js?v=67bdb27";
-import { howtoCard, createShowcase } from "./howto.js?v=67bdb27";
-import * as D from "./shared/data.js?v=67bdb27";
+import { h, add, $, $$, clear, toast, copyText } from "./dom.js?v=3013fd2";
+import * as store from "./store.js?v=3013fd2";
+import { createRoomClient } from "./net.js?v=3013fd2";
+import { ROUNDS, mailLine } from "./rounds.js?v=3013fd2";
+import { createMovie } from "./movie.js?v=3013fd2";
+import { howtoCard, createShowcase } from "./howto.js?v=3013fd2";
+import * as D from "./shared/data.js?v=3013fd2";
 
 const BASE = location.origin + location.pathname.replace(/[^/]*$/, "");
+/** 課題の並びをまぜる（欲ばり金庫はサーバーがいつも最後にする） */
+const shuffleOrder = ids => [...ids].sort(() => Math.random() - 0.5);
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 let V = null; // 部屋の view
 let tab = "play";
@@ -233,6 +235,29 @@ function renderLobby() {
       { class: "card" },
       h("h2", null, `課題（${V.rounds.length}回）`),
       h("p", { class: "muted small" }, host ? "やる課題を選んでね。欲ばり金庫はいつも最後。" : "ホストが選んでいます"),
+      host
+        ? h(
+            "div",
+            { class: "row-btns" },
+            h(
+              "button",
+              {
+                type: "button",
+                class: "btn small",
+                id: "rounds-random",
+                onclick: () => {
+                  // 🎲 おまかせ: 3D を3つ・2D を6つ・最後に欲ばり金庫（並びは決まりどおり）
+                  const pickSome = (list, k) => [...list].sort(() => Math.random() - 0.5).slice(0, k);
+                  const all = D.CHALLENGES.filter(c => !c.last);
+                  const chosen = new Set([...pickSome(all.filter(c => c.rt), 3), ...pickSome(all.filter(c => !c.rt), 6)].map(c => c.id));
+                  const next = D.CHALLENGES.map(c => c.id).filter(id => chosen.has(id) || id === "greed");
+                  send("room:rounds", { rounds: shuffleOrder(next) });
+                },
+              },
+              "🎲 おまかせで10個",
+            ),
+          )
+        : null,
       h(
         "ul",
         { class: "round-list" },
@@ -296,7 +321,7 @@ function renderLobby() {
     const bots = h("button", { type: "button", class: "btn ghost", id: "dev-bots" }, "🤖 仮のプレイヤーを3人足す（手元だけ）");
     bots.addEventListener("click", async () => {
       bots.disabled = true;
-      const mod = await import("./devbots.js?v=67bdb27");
+      const mod = await import("./devbots.js?v=3013fd2");
       mod.addBots(V.code, Math.min(3, D.MAX_PLAYERS - count), V.members.map(x => x.name));
     });
     main.append(h("div", { class: "row-btns" }, bots));
@@ -513,6 +538,7 @@ function ctxFor(m, me) {
     me,
     round: m.round,
     nameOf,
+    you: V.you,
     others: m.players.filter(p => p.id !== V.you),
     nums: (m.coinsByNum || []).map(x => x.num),
     myNum: me.num,
@@ -952,7 +978,7 @@ function renderMemo(m, me) {
 
 // ── 記録（コインの表・これまでの結果・お知らせ） ──
 function renderLog(m, me) {
-  const key = [m.id, m.feed.at(-1)?.i, m.history.length, m.round?.step, JSON.stringify(m.coinsByNum || [])].join("|");
+  const key = [m.id, m.feed.at(-1)?.i, m.history.length, m.round?.step, JSON.stringify(m.coinsByNum || []), (me.mail || []).length].join("|");
   keyed("log", key, () => {
     const p = clear(panes.log);
     if (m.coinsByNum)
@@ -979,6 +1005,7 @@ function renderLog(m, me) {
           : h("p", { class: "muted small" }, "まだありません"),
       ),
     );
+    if ((me.mail || []).length) p.append(h("div", { class: "card" }, h("h3", null, "密書（あなたの手紙と返事）"), [...me.mail].reverse().map(mailLine)));
     p.append(h("div", { class: "card" }, h("h3", null, "お知らせ"), h("ul", { class: "feed" }, [...m.feed].reverse().map(f => h("li", null, f.at ? h("span", { class: "muted small" }, f.at + " ") : null, f.text)))));
     p.append(h("div", { class: "row-btns" }, h("button", { type: "button", class: "btn", onclick: openMovie }, "▶ 遊び方ムービーをもう一度")));
     p.append(h("div", { class: "row-btns" }, h("button", { type: "button", class: "btn ghost", onclick: () => confirm("試合のとちゅうで部屋を出ますか？（同じ名前で入れば戻れます）") && client.leave() }, "部屋を出る")));

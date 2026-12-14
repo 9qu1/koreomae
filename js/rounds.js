@@ -2,14 +2,23 @@
 //   C（app.js が渡す）: { m: 試合の view, me, round, nameOf(id), others: 自分以外の人, nums, myNum,
 //                        submit(input, { onFail }), arts(idx) → Promise<{num: 絵}>, openModal(el), toast(msg) }
 //   ★結果は番号だけで出す（名前で出るのは「一番〇〇な人」の投票の相手だけ）
-import { h, toast } from "./dom.js?v=67bdb27";
-import { createPad, artCanvas, drawArt, replay } from "./pad.js?v=67bdb27";
-import { QBOX_MAX, TOWER_MAX, NUM_COLORS, BLEND_SPOTS } from "./shared/data.js?v=67bdb27";
+import { h, toast } from "./dom.js?v=3013fd2";
+import { createPad, artCanvas, drawArt, replay } from "./pad.js?v=3013fd2";
+import { QBOX_MAX, TOWER_MAX, NUM_COLORS, BLEND_SPOTS, ODD_HINT_MAX, LIE_MAX, LETTER_MAX, LETTER_COUNT } from "./shared/data.js?v=3013fd2";
 
 // 3D の課題は、その課題になったときだけ読み込む（three.js が大きいので）
 // ★後から読み込む部品にも、このファイルと同じ版の印（?v=）を付ける（GitHub Pages が古い部品を返して版が混ざらないように）
 const VQ = new URL(import.meta.url).search;
-const ARENA = { paint: ["./arena/paint.js", "mountPaint"], dark: ["./arena/dark.js", "mountDark"], blend: ["./arena/blend.js", "mountBlend"] };
+const ARENA = {
+  paint: ["./arena/paint.js", "mountPaint"],
+  dark: ["./arena/dark.js", "mountDark"],
+  blend: ["./arena/blend.js", "mountBlend"],
+  redlight: ["./arena/redlight.js", "mountRedlight"],
+  zombie: ["./arena/zombie.js", "mountZombie"],
+  mud: ["./arena/mud.js", "mountMud"],
+  ice: ["./arena/ice.js", "mountIce"],
+  treasure: ["./arena/treasure.js", "mountTreasure"],
+};
 function arenaInput(C, id) {
   const wrap = h("div", { class: "arena-wrap" }, h("p", { class: "arena-loading" }, "3D を読み込み中…"));
   const [file, fn] = ARENA[id];
@@ -86,7 +95,261 @@ const need = (v, msg) => {
   return v;
 };
 
+/** 番号ごとに1つ選ぶ欄（当てる段で使う） */
+function pickPer(nums, options, { label }) {
+  const sels = nums.map(n => {
+    const s = h("select", { class: "sel" }, h("option", { value: "" }, "— えらぶ —"), options.map(o => h("option", { value: o.value }, o.label)));
+    return { n, s };
+  });
+  return {
+    el: h(
+      "div",
+      { class: "stack" },
+      sels.map(x => h("label", { class: "judge-row" }, h("span", { class: "num-tag" }, `囚人${x.n}`), x.s)),
+    ),
+    get: () =>
+      Object.fromEntries(
+        sels.map(x => {
+          if (!x.s.value) throw new Error(label);
+          return [x.n, x.s.value];
+        }),
+      ),
+    sels,
+  };
+}
+
 export const ROUNDS = {
+  portrait: {
+    input(C) {
+      if (C.round.step === "draw") return padInput(C, { prompt: `「${C.round.mine.target}」さんの似顔絵を描いてね（ひみつ）`, colors: true, width: 12, label: "描けた！" });
+      // 当てる段: 番号つきの絵を見て、だれを描いたかを選ぶ
+      const nums = C.round.mine.drawn || [];
+      const opts = C.m.players.map(p => ({ value: p.id, label: p.id === C.you ? `${p.name}（自分）` : p.name }));
+      const pp = pickPer(nums, opts, { label: "全部の絵に、だれかを選んでね" });
+      const box = h("div", { class: "gallery" });
+      C.arts(C.round.idx).then(arts => nums.forEach(n => arts[n] && box.append(h("div", { class: "art-card" }, artCanvas(arts[n], 360, 12), h("span", { class: "art-label" }, numTag(n))))));
+      return h("div", { class: "stack" }, h("p", { class: "prompt" }, "それぞれ、だれの似顔絵？"), box, pp.el, sendBtn(C, "これで答える", () => ({ g: pp.get() })));
+    },
+    result(C, res, idx) {
+      return h(
+        "div",
+        { class: "stack" },
+        gallery(C, res, idx, { width: 12 }),
+        h("div", { class: "res-card" }, res.rows.map(r => h("div", { class: "line" }, numTag(r.num), " が描いたのは ", h("b", null, C.nameOf(r.target)), h("span", { class: "muted small" }, ` 当てた ${r.hits}人`), gain(res, r.num)))),
+      );
+    },
+  },
+  oddword: {
+    input(C) {
+      if (C.round.step === "hint") {
+        const inp = h("input", { class: "text", maxlength: ODD_HINT_MAX, placeholder: "お題についての一言" });
+        return h("div", { class: "stack" }, h("p", { class: "prompt" }, "あなたのお題は ", h("b", { class: "odd-word" }, C.round.mine.word)), h("p", { class: "center small muted" }, "1つの番号だけ、少しちがうお題です（あなたかも？）。お題そのものは書かないでね"), inp, sendBtn(C, "この一言で出す", () => ({ text: need(inp.value.trim(), "一言を書いてね") })));
+      }
+      const hints = C.round.data.hints || [];
+      const pick = choices(
+        hints.filter(x => x.num !== C.myNum).map(x => ({ label: `囚人${x.num}`, value: x.num })),
+        { cls: "nums" },
+      );
+      return h(
+        "div",
+        { class: "stack" },
+        h("div", { class: "res-card" }, hints.map(x => h("div", { class: "line" }, numTag(x.num), h("b", null, ` ${x.text || "（なし）"}`)))),
+        h("p", { class: "prompt" }, "お題がちがうのは だれ？"),
+        pick.el,
+        sendBtn(C, "この番号に入れる", () => ({ num: need(pick.get(), "番号を選んでね") })),
+      );
+    },
+    result(C, res) {
+      return h(
+        "div",
+        { class: "stack" },
+        h("p", { class: "big-msg" }, "ちがうお題は ", numTag(res.odd), res.caught ? " 見つかった！" : " 見つからなかった！"),
+        h("p", { class: "center" }, `みんなは「${res.major}」・ちがう番号は「${res.minor}」`),
+        h("div", { class: "res-card" }, res.hints.map(x => h("div", { class: "line" + (x.num === res.odd ? " lose" : "") }, numTag(x.num), h("b", null, ` ${x.text}`), h("span", { class: "muted small" }, ` 票 ${res.tally[x.num] || 0}`), gain(res, x.num)))),
+      );
+    },
+  },
+  twolie: {
+    input(C) {
+      if (C.round.step === "write") {
+        const ins = [0, 1, 2].map(i => h("input", { class: "text", maxlength: LIE_MAX, placeholder: `自分のこと ${i + 1}` }));
+        const lie = choices(
+          [0, 1, 2].map(i => ({ label: `${i + 1}がウソ`, value: i })),
+          { cls: "nums" },
+        );
+        return h("div", { class: "stack" }, h("p", { class: "prompt" }, "本当2つ・ウソ1つ"), ins, lie.el, sendBtn(C, "これで出す", () => ({ s: ins.map(x => need(x.value.trim(), "3つとも書いてね")), lie: need(lie.get(), "どれがウソか選んでね") })));
+      }
+      const cards = C.round.mine.cards || [];
+      const picks = cards.map(c => {
+        const ch = choices(
+          c.s.map((t, i) => ({ label: `${i + 1}. ${t}`, value: i })),
+          { cls: "lie" },
+        );
+        return { c, ch };
+      });
+      return h(
+        "div",
+        { class: "stack" },
+        h("p", { class: "prompt" }, "それぞれのウソはどれ？"),
+        picks.map(x => h("div", { class: "res-card" }, numTag(x.c.num), x.ch.el)),
+        sendBtn(C, "これで答える", () => ({ g: Object.fromEntries(picks.map(x => [x.c.num, need(x.ch.get(), "全部の番号のウソを選んでね")])) })),
+      );
+    },
+    result(C, res) {
+      return h(
+        "div",
+        { class: "stack" },
+        res.rows.map(r => h("div", { class: "res-card" }, h("div", { class: "line" }, numTag(r.num), h("span", { class: "muted small" }, ` 当てた ${r.hits}人・だまされた ${r.fooled}人`), gain(res, r.num)), r.s.map((t, i) => h("p", { class: "lie-line" + (i === r.lie ? " is-lie" : "") }, i === r.lie ? "ウソ " : "本当 ", t)))),
+      );
+    },
+  },
+  letters: {
+    input(C) {
+      if (C.round.step === "write") {
+        const rows = Array.from({ length: LETTER_COUNT }, () => {
+          const to = choices(
+            C.nums.filter(n => n !== C.myNum).map(n => ({ label: `囚人${n}`, value: n })),
+            { cls: "nums" },
+          );
+          const ta = h("textarea", { class: "text", maxlength: LETTER_MAX, rows: 2, placeholder: "手紙（書かなければ送らない）" });
+          return { to, ta };
+        });
+        return h(
+          "div",
+          { class: "stack" },
+          h("p", { class: "prompt" }, "匿名の手紙を3通まで"),
+          h("p", { class: "center small muted" }, "相手には、あなたの番号だけが出ます。中身は相手とあなただけ"),
+          rows.map((r, i) => h("div", { class: "res-card" }, h("p", { class: "sub" }, `${i + 1}通目`), r.to.el, r.ta)),
+          sendBtn(C, "送る", () => {
+            const letters = [];
+            for (const r of rows) {
+              const text = r.ta.value.trim();
+              if (!text) continue;
+              letters.push({ to: need(r.to.get(), "送り先の番号を選んでね"), text });
+            }
+            return { letters };
+          }),
+        );
+      }
+      const inbox = C.round.mine.inbox || [];
+      const tas = inbox.map(() => h("textarea", { class: "text", maxlength: LETTER_MAX, rows: 2, placeholder: "返事（書かなくてもいい）" }));
+      return h(
+        "div",
+        { class: "stack" },
+        h("p", { class: "prompt" }, inbox.length ? `手紙が ${inbox.length}通 届いた` : "手紙は届かなかった…"),
+        inbox.map((x, i) => h("div", { class: "res-card" }, h("p", { class: "sub" }, `囚人${x.from}から`), h("p", { class: "q" }, x.text), tas[i])),
+        sendBtn(C, inbox.length ? "返事を送る" : "OK", () => ({ replies: Object.fromEntries(inbox.map((x, i) => [x.id, tas[i].value.trim()]).filter(([, t]) => t)) })),
+      );
+    },
+    result(C, res, idx) {
+      const mine = (C.me.mail || []).filter(x => x.at === `${idx + 1}回目`);
+      return h(
+        "div",
+        { class: "stack" },
+        h("div", { class: "res-card" }, h("p", { class: "sub" }, "だれがだれに送った？（中身は2人だけ）"), res.rows.length ? res.rows.map(r => h("div", { class: "line" }, numTag(r.from), " → ", numTag(r.to), r.replied ? h("span", { class: "badge" }, "返事あり") : null)) : h("p", { class: "muted" }, "だれも送らなかった")),
+        mine.length ? h("div", { class: "res-card" }, h("p", { class: "sub" }, "あなたの手紙（メモにも残る）"), mine.map(mailLine)) : null,
+      );
+    },
+  },
+  map: {
+    input(C) {
+      const { ax, ay } = C.round.data;
+      let pt = null;
+      const dot = h("span", { class: "map-dot mine" }, String(C.myNum));
+      dot.hidden = true;
+      const board = mapBoard(ax, ay, [dot]);
+      board.addEventListener("pointerdown", e => {
+        const r = board.getBoundingClientRect();
+        pt = { x: Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100), y: Math.round(Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * 100) };
+        dot.hidden = false;
+        dot.style.left = `${pt.x}%`;
+        dot.style.top = `${pt.y}%`;
+      });
+      return h("div", { class: "stack" }, h("p", { class: "prompt" }, "あなたはどのへん？ 地図を押してね"), board, sendBtn(C, "ここに置く", () => need(pt, "地図を押してね")));
+    },
+    result(C, res) {
+      const dots = res.rows.filter(r => r.done).map(r => {
+        const d = h("span", { class: "map-dot" + (r.num === C.myNum ? " mine" : "") }, String(r.num));
+        d.style.left = `${r.x}%`;
+        d.style.top = `${r.y}%`;
+        return d;
+      });
+      return h("div", { class: "stack" }, mapBoard(res.ax, res.ay, dots), notDone(res.rows));
+    },
+  },
+  redlight: {
+    input: C => arenaInput(C, "redlight"),
+    result(C, res) {
+      return h(
+        "div",
+        { class: "stack" },
+        h("p", { class: "big-msg" }, res.order.length ? "ゴールした順" : "だれもゴールできなかった"),
+        res.order.length ? h("div", { class: "res-card" }, res.order.map((n, k) => h("div", { class: "line" }, h("b", null, `${k + 1}位 `), numTag(n), gain(res, n)))) : null,
+        h("div", { class: "res-card" }, h("p", { class: "sub" }, "どこまで進んだ？"), res.rows.map(r => h("div", { class: "bar-row" }, h("span", { class: "bar-name" }, numTag(r.num)), h("span", { class: "vbar", style: `--w:${r.pct}%` }), h("b", null, `${r.pct}%`), r.busted ? h("span", { class: "badge bad" }, `戻された${r.busted}回`) : null))),
+      );
+    },
+  },
+  zombie: {
+    input: C => arenaInput(C, "zombie"),
+    result(C, res) {
+      return h(
+        "div",
+        { class: "stack" },
+        h("p", { class: "big-msg" }, "はじめのゾンビは ", numList(res.first)),
+        h("div", { class: "res-card" }, h("p", { class: "sub" }, "ゾンビになった順"), res.infected.length ? res.infected.map(x => h("div", { class: "line" }, numTag(x.num), h("span", { class: "muted small" }, ` ${sec(x.at)}・囚人${x.by}に`), gain(res, x.num))) : h("p", { class: "muted" }, "だれもゾンビにならなかった")),
+        h("div", { class: "res-card" }, h("p", { class: "sub" }, "最後まで人間"), numList(res.survived)),
+        res.bites.length ? h("div", { class: "res-card" }, h("p", { class: "sub" }, "仲間にした数"), res.bites.map(b => h("div", { class: "line" }, numTag(b.num), h("b", null, ` ${b.n}人`), gain(res, b.num)))) : null,
+      );
+    },
+  },
+  mud: {
+    input: C => arenaInput(C, "mud"),
+    result(C, res) {
+      return h(
+        "div",
+        { class: "stack" },
+        h("p", { class: "big-msg" }, res.max ? `一番当てたのは ${res.max}回` : "だれも当てられなかった"),
+        h(
+          "div",
+          { class: "res-card" },
+          res.rows.map(r =>
+            h(
+              "div",
+              { class: "line" + (res.max && r.hits === res.max ? " win" : "") },
+              numTag(r.num),
+              h("b", null, ` 当てた ${r.hits}・当たった ${r.got}`),
+              Object.keys(r.by).length ? h("span", { class: "muted small" }, " （" + Object.entries(r.by).map(([n, k]) => `囚人${n}に${k}`).join("・") + "）") : null,
+              gain(res, r.num),
+            ),
+          ),
+        ),
+      );
+    },
+  },
+  ice: {
+    input: C => arenaInput(C, "ice"),
+    result(C, res) {
+      return h(
+        "div",
+        { class: "stack" },
+        h("p", { class: "big-msg" }, res.alive.length ? "最後まで残った: " : "全員落ちた！", res.alive.length ? numList(res.alive) : null),
+        h("div", { class: "res-card" }, h("p", { class: "sub" }, "落ちた順"), res.fell.length ? res.fell.map(f => h("div", { class: "line" }, numTag(f.num), h("span", { class: "muted small" }, ` ${sec(f.at)}`), gain(res, f.num))) : h("p", { class: "muted" }, "だれも落ちなかった")),
+        res.alive.length ? h("div", { class: "res-card" }, res.alive.map(n => h("div", { class: "line win" }, numTag(n), h("b", null, " 生き残り"), gain(res, n)))) : null,
+      );
+    },
+  },
+  treasure: {
+    input: C => arenaInput(C, "treasure"),
+    result(C, res) {
+      return h(
+        "div",
+        { class: "stack" },
+        h("p", { class: "big-msg" }, `宝を見つけたのは ${res.rows.filter(r => r.found).length}人`),
+        h("div", { class: "res-card" }, res.rows.map(r => h("div", { class: "line" + (r.found ? " win" : "") }, numTag(r.num), h("b", null, r.found ? ` ${sec(r.at)}で見つけた` : " 見つからなかった"), r.helper ? h("span", { class: "muted small" }, ` 相棒 囚人${r.helper}`) : null, gain(res, r.num)))),
+      );
+    },
+  },
+
   paint: {
     input: C => arenaInput(C, "paint"),
     result(C, res) {
@@ -387,6 +650,24 @@ export const ROUNDS = {
     },
   },
 };
+
+export function mailLine(x) {
+  return h("div", { class: "mail" }, h("p", { class: "sub" }, `${x.at} ${x.dir === "in" ? `囚人${x.other}から` : `囚人${x.other}へ`}`), h("p", { class: "q" }, x.text), x.reply ? h("p", { class: "a" }, "返事: " + x.reply) : h("p", { class: "muted small" }, "返事なし"));
+}
+
+function mapBoard(ax, ay, dots) {
+  return h(
+    "div",
+    { class: "map-board" },
+    h("span", { class: "map-l x0" }, ax[0]),
+    h("span", { class: "map-l x1" }, ax[1]),
+    h("span", { class: "map-l y0" }, ay[0]),
+    h("span", { class: "map-l y1" }, ay[1]),
+    h("span", { class: "map-axis h" }),
+    h("span", { class: "map-axis v" }),
+    dots,
+  );
+}
 
 function notDone(rows) {
   const miss = rows.filter(r => !r.done).map(r => r.num);

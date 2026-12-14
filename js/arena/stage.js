@@ -4,9 +4,9 @@
 //   ・視点は回せる: 画面をなぞる（スマホは右側・パソコンはドラッグ）・Q/E でも回る
 //   ・押した向き（画面の上下左右）を、いまのカメラの向きに一番近いマス目の向きに直して送る
 //     （視点を回しても「上を押せば画面の奥へ」・動きはマス目に沿った4方向のまま）
-import * as THREE from "./three.js?v=67bdb27";
-import { TICK_MS } from "../shared/data.js?v=67bdb27";
-import { h } from "../dom.js?v=67bdb27";
+import * as THREE from "./three.js?v=3013fd2";
+import { TICK_MS } from "../shared/data.js?v=3013fd2";
+import { h } from "../dom.js?v=3013fd2";
 
 const FACE_ANGLE = [Math.PI / 2, 0, -Math.PI / 2, Math.PI]; // 向き 0(+x) 1(+z) 2(-x) 3(-z) のときの rotation.y（模型の前は +z）
 const KEYS = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
@@ -20,7 +20,7 @@ const capture = (el, id) => {
 /** ベクトル（x, z）を一番近いマス目の向きに */
 const snap = (x, z) => (Math.abs(x) >= Math.abs(z) ? (x > 0 ? 0 : 2) : z > 0 ? 1 : 3);
 
-export function createStage(host, { background = 0x20232b, fog = null, dist = 7.5, height = 7, onDir = () => {} } = {}) {
+export function createStage(host, { background = 0x20232b, fog = null, dist = 7.5, height = 7, lookAhead = 0, onDir = () => {} } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -154,7 +154,8 @@ export function createStage(host, { background = 0x20232b, fog = null, dist = 7.
       if (p) target.lerp(p, Math.min(1, dt * 8));
     }
     camera.position.set(target.x + Math.sin(yaw) * camDist, target.y + camHeight, target.z + Math.cos(yaw) * camDist);
-    look.set(target.x, target.y + 0.6, target.z);
+    // lookAhead: 自分より前（カメラの向き）を見る（看守がふりむいた＝奥の看守が見えるように）
+    look.set(target.x - Math.sin(yaw) * lookAhead, target.y + 0.6, target.z - Math.cos(yaw) * lookAhead);
     camera.lookAt(look);
     renderer.render(scene, camera);
   };
