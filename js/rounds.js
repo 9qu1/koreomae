@@ -1,10 +1,10 @@
-// コレオマエ：課題（ラウンド）ごとの画面 — 入力（input）と結果（result）
+// 囚人番号X：課題（ラウンド）ごとの画面 — 入力（input）と結果（result）
 //   C（app.js が渡す）: { m: 試合の view, me, round, nameOf(id), others: 自分以外の人, nums, myNum,
 //                        submit(input, { onFail }), arts(idx) → Promise<{num: 絵}>, openModal(el), toast(msg) }
 //   ★結果は番号だけで出す（名前で出るのは「一番〇〇な人」の投票の相手だけ）
-import { h, toast } from "./dom.js?v=c28e625";
-import { createPad, artCanvas, drawArt, replay } from "./pad.js?v=c28e625";
-import { QBOX_MAX, TOWER_MAX, NUM_COLORS, BLEND_SPOTS } from "./shared/data.js?v=c28e625";
+import { h, toast } from "./dom.js?v=67bdb27";
+import { createPad, artCanvas, drawArt, replay } from "./pad.js?v=67bdb27";
+import { QBOX_MAX, TOWER_MAX, NUM_COLORS, BLEND_SPOTS } from "./shared/data.js?v=67bdb27";
 
 // 3D の課題は、その課題になったときだけ読み込む（three.js が大きいので）
 // ★後から読み込む部品にも、このファイルと同じ版の印（?v=）を付ける（GitHub Pages が古い部品を返して版が混ざらないように）
@@ -261,7 +261,7 @@ export const ROUNDS = {
         "div",
         { class: "stack" },
         h("p", { class: "prompt" }, `あなたに届いた質問（${qs.length}つ）`),
-        qs.map((q, i) => h("div", { class: "res-card" }, h("p", { class: "sub" }, q.from ? `囚人${q.from}から` : "コレオマエから"), h("p", { class: "q" }, q.text), tas[i])),
+        qs.map((q, i) => h("div", { class: "res-card" }, h("p", { class: "sub" }, q.from ? `囚人${q.from}から` : "看守から"), h("p", { class: "q" }, q.text), tas[i])),
         sendBtn(C, "答えを送る", () => ({ answers: Object.fromEntries(qs.map((q, i) => [q.qid, need(tas[i].value.trim(), "全部の質問に答えてね")])) })),
       );
     },

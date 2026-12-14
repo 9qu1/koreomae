@@ -1,16 +1,16 @@
-// コレオマエ：消灯後（ホラーのかくれんぼ）の 3D 画面
+// 囚人番号X：消灯後（ホラーのかくれんぼ）の 3D 画面
 //   ・まっ暗な迷路。自分のまわりだけ見える（ライトをつけると遠くまで・でも光るので見つかりやすい）
 //   ・鬼が近いと、画面のふちが赤く脈打って心臓の音（逃げる人だけ）
 //   ・捕まると、その人の画面にだけ鬼の顔が出る（「おどかし弱め」なら顔と音なし）
 //   ★鬼が何番かは、この画面には出さない（結果で出る）
-import * as THREE from "./three.js?v=c28e625";
-import { createStage, createActors, buildWalls } from "./stage.js?v=c28e625";
-import { prisoner, oni, ring, glow } from "./models.js?v=c28e625";
-import { countdown, banner, actionButton, topRight, flash, caughtOverlay, unlockOnTouch } from "./common.js?v=c28e625";
-import * as sound from "./sound.js?v=c28e625";
-import * as store from "../store.js?v=c28e625";
-import { TICK_MS } from "../shared/data.js?v=c28e625";
-import { h } from "../dom.js?v=c28e625";
+import * as THREE from "./three.js?v=67bdb27";
+import { createStage, createActors, buildWalls } from "./stage.js?v=67bdb27";
+import { prisoner, oni, ring, glow } from "./models.js?v=67bdb27";
+import { countdown, banner, actionButton, topRight, flash, caughtOverlay, unlockOnTouch } from "./common.js?v=67bdb27";
+import * as sound from "./sound.js?v=67bdb27";
+import * as store from "../store.js?v=67bdb27";
+import { TICK_MS } from "../shared/data.js?v=67bdb27";
+import { h } from "../dom.js?v=67bdb27";
 
 const SEE_DARK = 2.3; // ライトなし
 const SEE_LIGHT = 5.5; // ライトあり

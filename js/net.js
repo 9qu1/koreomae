@@ -1,4 +1,4 @@
-// コレオマエ：部屋の通信（画面側）。通信は ../socket.io/socket.io.js（cfio・Socket.IO と同じ使い方）
+// 囚人番号X：部屋の通信（画面側）。通信は ../socket.io/socket.io.js（cfio・Socket.IO と同じ使い方）
 //
 // ★同期ズレ対策（100ピタッ‼・縛りガチャと同じ一式。メモ realtime-sync-always-required）
 //   ・切れたら早めにつなぎ直す（0.5〜2秒）。つながったら席に入り直す（room:rejoin は何度呼んでも安全）
@@ -8,8 +8,8 @@
 //   ・切れて1.5秒たったら「通信が切れました」の帯。戻ったら「つながりました！」
 //   ・部屋の中の操作は emitAck: 切れていたら送らずに「📡 つながってから…」・8秒返事がなければ押し直せるように戻す
 //   ・サーバーの版がちがえば1回だけ読み込み直す
-import { $, toast } from "./dom.js?v=c28e625";
-import * as store from "./store.js?v=c28e625";
+import { $, toast } from "./dom.js?v=67bdb27";
+import * as store from "./store.js?v=67bdb27";
 
 const MY_BUILD = document.querySelector('meta[name="build"]')?.content || "";
 const OFFLINE_MSG = "📡 つながってから、もう一度押してね";

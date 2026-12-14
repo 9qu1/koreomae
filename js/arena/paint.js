@@ -1,11 +1,11 @@
-// コレオマエ：陣取りの 3D 画面
+// 囚人番号X：陣取りの 3D 画面
 //   床のマスを番号の色で塗る（線は薄い色）。右上に全体の小さな地図。人の色と背中の番号＝囚人番号
-import * as THREE from "./three.js?v=c28e625";
-import { createStage, createActors, addDaylight } from "./stage.js?v=c28e625";
-import { prisoner, ring, label } from "./models.js?v=c28e625";
-import { countdown, banner, topRight, unlockOnTouch } from "./common.js?v=c28e625";
-import { NUM_COLORS } from "../shared/data.js?v=c28e625";
-import { h } from "../dom.js?v=c28e625";
+import * as THREE from "./three.js?v=67bdb27";
+import { createStage, createActors, addDaylight } from "./stage.js?v=67bdb27";
+import { prisoner, ring, label } from "./models.js?v=67bdb27";
+import { countdown, banner, topRight, unlockOnTouch } from "./common.js?v=67bdb27";
+import { NUM_COLORS } from "../shared/data.js?v=67bdb27";
+import { h } from "../dom.js?v=67bdb27";
 
 const EMPTY = new THREE.Color(0x3a3d47);
 const EMPTY2 = new THREE.Color(0x343741);

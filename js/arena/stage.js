@@ -1,12 +1,12 @@
-// コレオマエ：3D の舞台（描く・カメラ・操作・なめらかに動かす）
+// 囚人番号X：3D の舞台（描く・カメラ・操作・なめらかに動かす）
 //   ・マス目の x → 3D の x、マス目の y → 3D の z（1マス＝1）
 //   ・操作はスマホもパソコンも4方向だけ: スマホは左下の十字ボタン、パソコンは矢印キーか WASD
 //   ・視点は回せる: 画面をなぞる（スマホは右側・パソコンはドラッグ）・Q/E でも回る
 //   ・押した向き（画面の上下左右）を、いまのカメラの向きに一番近いマス目の向きに直して送る
 //     （視点を回しても「上を押せば画面の奥へ」・動きはマス目に沿った4方向のまま）
-import * as THREE from "./three.js?v=c28e625";
-import { TICK_MS } from "../shared/data.js?v=c28e625";
-import { h } from "../dom.js?v=c28e625";
+import * as THREE from "./three.js?v=67bdb27";
+import { TICK_MS } from "../shared/data.js?v=67bdb27";
+import { h } from "../dom.js?v=67bdb27";
 
 const FACE_ANGLE = [Math.PI / 2, 0, -Math.PI / 2, Math.PI]; // 向き 0(+x) 1(+z) 2(-x) 3(-z) のときの rotation.y（模型の前は +z）
 const KEYS = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };

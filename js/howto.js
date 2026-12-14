@@ -1,9 +1,9 @@
-// コレオマエ：課題ごとの説明（動く3コマ）。課題の前に、みんなが「わかった」を押すまで出す
+// 囚人番号X：課題ごとの説明（動く3コマ）。課題の前に、みんなが「わかった」を押すまで出す
 //   howtoCard(id) → { el, stop() }。3コマを自動でくり返す（押すと次のコマ）
 //   ★自作の小さな部品だけで描く（実際の画面に近い形：番号の札・結果の行・十字ボタン）
-import { h } from "./dom.js?v=c28e625";
-import { challengeById, NUM_COLORS } from "./shared/data.js?v=c28e625";
-import { drawSvg } from "./movie.js?v=c28e625";
+import { h } from "./dom.js?v=67bdb27";
+import { challengeById, NUM_COLORS } from "./shared/data.js?v=67bdb27";
+import { drawSvg } from "./movie.js?v=67bdb27";
 
 const tag = (n, cls = "") => h("span", { class: "num-tag " + cls }, n === 0 ? "コンピュータ" : `囚人${n}`);
 const pill = (t, cls = "") => h("span", { class: "ht-pill " + cls }, t);
@@ -114,5 +114,52 @@ export function howtoCard(id) {
   stageEl.addEventListener("click", () => show(i + 1));
   const el = h("div", { class: "howto-card" }, h("h2", null, c.name), stageEl, capEl, h("div", { class: "ht-dots" }, dots), h("p", { class: "small muted" }, c.how), h("p", { class: "small reward" }, "🪙 ", c.reward));
   if (frames.length) show(0);
+  return { el, stop: () => clearTimeout(timer) };
+}
+
+// ── トップページの「ゲームのようす」: 課題の動く3コマを、課題を変えながら自動で流しつづける ──
+//   音なし・押すと次へ・下の札で好きな課題に飛べる。画面が見えていないあいだは止まる
+export const SHOW_ORDER = ["paint", "draw", "dark", "survey", "blend", "tower", "vote", "qbox", "write", "minority", "dilemma", "greed", "twothirds"];
+export function createShowcase({ frameMs = 2600 } = {}) {
+  let ci = 0;
+  let fi = 0;
+  let timer = 0;
+  const stageEl = h("div", { class: "ht-stage show-stage" });
+  const nameEl = h("p", { class: "show-name" });
+  const capEl = h("p", { class: "ht-cap show-cap" });
+  const chips = SHOW_ORDER.map((id, k) => {
+    const c = challengeById(id);
+    const b = h("button", { type: "button", class: "show-chip" + (c.rt ? " is3d" : "") }, c.name);
+    b.addEventListener("click", () => go(k, 0));
+    return b;
+  });
+  const go = (k, f) => {
+    clearTimeout(timer);
+    ci = ((k % SHOW_ORDER.length) + SHOW_ORDER.length) % SHOW_ORDER.length;
+    fi = f;
+    const id = SHOW_ORDER[ci];
+    const c = challengeById(id);
+    const frames = H[id];
+    const [cap, build] = frames[fi];
+    stageEl.textContent = "";
+    stageEl.append(build());
+    nameEl.textContent = "";
+    nameEl.append(h("span", { class: "show-kind" + (c.rt ? " is3d" : "") }, c.rt ? "3D" : "2D"), " ", c.name);
+    capEl.textContent = cap;
+    chips.forEach((b, j) => b.classList.toggle("on", j === ci));
+    timer = setTimeout(tick, frameMs);
+  };
+  const tick = () => {
+    if (document.hidden || !el.isConnected) {
+      timer = setTimeout(tick, 1000); // 見えていないあいだは進めない
+      return;
+    }
+    const n = H[SHOW_ORDER[ci]].length;
+    if (fi + 1 < n) go(ci, fi + 1);
+    else go(ci + 1, 0);
+  };
+  stageEl.addEventListener("click", () => tick());
+  const el = h("section", { class: "card showcase", "aria-label": "ゲームのようす" }, h("p", { class: "sub" }, "こんな課題で、正体をあばく"), nameEl, stageEl, capEl, h("div", { class: "show-chips" }, chips));
+  go(0, 0);
   return { el, stop: () => clearTimeout(timer) };
 }

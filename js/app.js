@@ -1,14 +1,14 @@
-// コレオマエ：画面（トップ・待合室・登録・課題・店・メモ・記録・告発・判決・発表）
+// 囚人番号X：画面（トップ・待合室・登録・課題・店・メモ・記録・告発・判決・発表）
 //   ★サーバーから届くのは「その人から見た部屋」だけ。ほかの人の番号は発表まで届かない
 //   ★届くたびに全部を作り直さない: 場所ごとに「鍵」を作り、鍵が変わったときだけ作り直す
 //     （描きかけの絵・書きかけの文・開いた選択を消さないため。メモ realtime-sync-always-required の19）
-import { h, add, $, $$, clear, toast, copyText } from "./dom.js?v=c28e625";
-import * as store from "./store.js?v=c28e625";
-import { createRoomClient } from "./net.js?v=c28e625";
-import { ROUNDS } from "./rounds.js?v=c28e625";
-import { createMovie } from "./movie.js?v=c28e625";
-import { howtoCard } from "./howto.js?v=c28e625";
-import * as D from "./shared/data.js?v=c28e625";
+import { h, add, $, $$, clear, toast, copyText } from "./dom.js?v=67bdb27";
+import * as store from "./store.js?v=67bdb27";
+import { createRoomClient } from "./net.js?v=67bdb27";
+import { ROUNDS } from "./rounds.js?v=67bdb27";
+import { createMovie } from "./movie.js?v=67bdb27";
+import { howtoCard, createShowcase } from "./howto.js?v=67bdb27";
+import * as D from "./shared/data.js?v=67bdb27";
 
 const BASE = location.origin + location.pathname.replace(/[^/]*$/, "");
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -82,6 +82,11 @@ $("#join").addEventListener("click", e => {
 });
 $("#code").addEventListener("keydown", e => e.key === "Enter" && $("#join").click());
 
+// トップの「ゲームのようす」（課題の動く見本を流しつづける）。招待リンクで来た人には、入る欄の下に
+const showcase = createShowcase();
+$("#showcase").append(showcase.el);
+if (inviteCode) $("#home").insertBefore($("#showcase"), $("#home .howto"));
+
 function showHome() {
   $("#home").hidden = false;
   $("#room").hidden = true;
@@ -145,7 +150,7 @@ function renderBar() {
   keyed("bar", key, () => {
     const bar = clear($("#bar"));
     if (!m) {
-      bar.append(h("span", { class: "bar-title" }, "コレオマエ"), h("span", { class: "bar-code" }, "合言葉 ", h("b", null, V.code)));
+      bar.append(h("span", { class: "bar-title" }, "囚人番号X"), h("span", { class: "bar-code" }, "合言葉 ", h("b", null, V.code)));
       return;
     }
     const hidden = store.load("hideNum", false);
@@ -291,7 +296,7 @@ function renderLobby() {
     const bots = h("button", { type: "button", class: "btn ghost", id: "dev-bots" }, "🤖 仮のプレイヤーを3人足す（手元だけ）");
     bots.addEventListener("click", async () => {
       bots.disabled = true;
-      const mod = await import("./devbots.js?v=c28e625");
+      const mod = await import("./devbots.js?v=67bdb27");
       mod.addBots(V.code, Math.min(3, D.MAX_PLAYERS - count), V.members.map(x => x.name));
     });
     main.append(h("div", { class: "row-btns" }, bots));

@@ -1,4 +1,4 @@
-// コレオマエ：画面を組む小さな道具
+// 囚人番号X：画面を組む小さな道具
 // 文字はすべて textContent で入れる（自分で足した文や共有URLの中身を HTML として読まない）
 
 export function h(tag, attrs, ...kids) {

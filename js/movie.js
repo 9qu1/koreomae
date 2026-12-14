@@ -1,8 +1,8 @@
-// コレオマエ：はじめの説明ムービー（動画ファイルではなく、画面の部品を動かして見せる・自作）
+// 囚人番号X：はじめの説明ムービー（動画ファイルではなく、画面の部品を動かして見せる・自作）
 //   ・8つの場面を字幕つきで自動で進める。押すと次へ・「とばす」で最後へ
 //   ・実際の画面に近い形（番号の札・結果の行・店・告発）で見せる（使う場面をそのまま見せる）
 //   createMovie({ onDone, doneLabel }) → { el, stop() }
-import { h } from "./dom.js?v=c28e625";
+import { h } from "./dom.js?v=67bdb27";
 
 const fig = (name, cls = "") => h("div", { class: "mv-fig " + cls }, h("span", { class: "mv-head" }), h("span", { class: "mv-body" }), h("small", null, name));
 const tag = (n, cls = "") => h("span", { class: "num-tag " + cls }, `囚人${n}`);

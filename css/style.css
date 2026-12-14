@@ -1,4 +1,4 @@
-/* コレオマエ：見た目（夜の監獄・コンクリートの灰色と、囚人服のオレンジ） */
+/* 囚人番号X：見た目（夜の監獄・コンクリートの灰色と、囚人服のオレンジ） */
 :root {
   --bg: #16171b;
   --bg2: #1f2127;
@@ -164,16 +164,18 @@ p {
   background: var(--accent);
   color: var(--accent-ink);
   font-weight: 900;
-  padding: 6px 10px;
-  font-size: 1.1rem;
+  padding: 6px 12px;
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
   display: flex;
   align-items: center;
 }
 .logo-main {
   font-weight: 900;
-  font-size: 2rem;
-  letter-spacing: 0.08em;
-  padding: 4px 14px;
+  font-size: 2.6rem;
+  line-height: 1.15;
+  padding: 0 18px;
+  font-family: "Arial Black", "Segoe UI Black", system-ui, sans-serif;
 }
 .lead {
   margin-top: 16px;
@@ -2066,4 +2068,62 @@ body.in-arena {
   to {
     width: 100%;
   }
+}
+
+/* ── トップの「ゲームのようす」 ── */
+.showcase {
+  padding: 12px;
+}
+.show-stage {
+  height: 190px;
+  margin: 6px 0;
+}
+.show-name {
+  font-weight: 900;
+  font-size: 1.15rem;
+  margin: 2px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.show-kind {
+  font-size: 0.72rem;
+  font-weight: 900;
+  border-radius: 6px;
+  padding: 1px 7px;
+  background: #555a66;
+  color: #fff;
+}
+.show-kind.is3d {
+  background: #3e6fd8;
+}
+.show-cap {
+  min-height: 2.6em;
+}
+.show-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+.show-chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+.show-chip.is3d::before {
+  content: "3D ";
+  color: #7fa6ff;
+}
+.show-chip.on {
+  border-color: var(--accent);
+  color: var(--text);
+  background: rgba(255, 122, 26, 0.14);
 }

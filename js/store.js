@@ -1,4 +1,4 @@
-// コレオマエ：この端末の中だけに保存する（サーバーには送らない）
+// 囚人番号X：この端末の中だけに保存する（サーバーには送らない）
 const NS = "koreomae:v1:";
 
 export function load(key, fallback) {
