@@ -1,11 +1,11 @@
 // 囚人番号X：泥だんご合戦 の 3D 画面
 //   ・向いている方へ泥だんごを投げる（右下のボタン・パソコンはスペースキーでも）。当たると少し動けない
-import * as THREE from "./three.js?v=865230d";
-import { createStage, createActors, buildWalls, addDaylight } from "./stage.js?v=865230d";
-import { numbered, ring } from "./models.js?v=865230d";
-import { countdown, banner, topRight, flash, actionButton, unlockOnTouch } from "./common.js?v=865230d";
-import * as sound from "./sound.js?v=865230d";
-import { NUM_COLORS } from "../shared/data.js?v=865230d";
+import * as THREE from "./three.js?v=06f8f25";
+import { createStage, createActors, buildWalls, addDaylight } from "./stage.js?v=06f8f25";
+import { numbered, ring } from "./models.js?v=06f8f25";
+import { countdown, banner, topRight, flash, actionButton, unlockOnTouch } from "./common.js?v=06f8f25";
+import * as sound from "./sound.js?v=06f8f25";
+import { NUM_COLORS } from "../shared/data.js?v=06f8f25";
 
 export function mountMud(host, C) {
   const { w, h: H, walls } = C.data;

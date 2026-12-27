@@ -2,13 +2,13 @@
 //   ・昼の中庭。コンピュータの囚人とプレイヤーは同じ見た目（番号なし）。看守は紺の服と帽子
 //   ・自分の足もとにだけ輪。作業場所に止まっているあいだ、自分の作業の進み具合が出る
 //   ★だれがプレイヤーかは、この画面には出さない（配る知らせにも入っていない）
-import * as THREE from "./three.js?v=865230d";
-import { createStage, createActors, buildWalls, addDaylight } from "./stage.js?v=865230d";
-import { prisoner, guard, ring, label } from "./models.js?v=865230d";
-import { countdown, banner, actionButton, topRight, flash, caughtOverlay, unlockOnTouch } from "./common.js?v=865230d";
-import * as sound from "./sound.js?v=865230d";
-import { BLEND_SPOTS } from "../shared/data.js?v=865230d";
-import { h } from "../dom.js?v=865230d";
+import * as THREE from "./three.js?v=06f8f25";
+import { createStage, createActors, buildWalls, addDaylight } from "./stage.js?v=06f8f25";
+import { prisoner, guard, ring, label } from "./models.js?v=06f8f25";
+import { countdown, banner, actionButton, topRight, flash, caughtOverlay, unlockOnTouch } from "./common.js?v=06f8f25";
+import * as sound from "./sound.js?v=06f8f25";
+import { BLEND_SPOTS } from "../shared/data.js?v=06f8f25";
+import { h } from "../dom.js?v=06f8f25";
 
 const SPOT_COLORS = [0x6fb1ff, 0xffb35c, 0xb48cff, 0x5fd38d, 0xff7aa8];
 

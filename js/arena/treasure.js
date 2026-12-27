@@ -1,13 +1,13 @@
 // 囚人番号X：相棒の宝さがし の 3D 画面
 //   ・昼の迷路。A〜F の看板がある。自分には「相棒の宝」だけが見える（自分の宝は見えない）
 //   ★宝の場所は C.mine（その人にだけ届く）。みんなに配る位置の知らせには入っていない
-import * as THREE from "./three.js?v=865230d";
-import { createStage, createActors, buildWalls, addDaylight } from "./stage.js?v=865230d";
-import { numbered, ring, chest, label } from "./models.js?v=865230d";
-import { countdown, banner, topRight, flash, unlockOnTouch } from "./common.js?v=865230d";
-import * as sound from "./sound.js?v=865230d";
-import { NUM_COLORS } from "../shared/data.js?v=865230d";
-import { h } from "../dom.js?v=865230d";
+import * as THREE from "./three.js?v=06f8f25";
+import { createStage, createActors, buildWalls, addDaylight } from "./stage.js?v=06f8f25";
+import { numbered, ring, chest, label } from "./models.js?v=06f8f25";
+import { countdown, banner, topRight, flash, unlockOnTouch } from "./common.js?v=06f8f25";
+import * as sound from "./sound.js?v=06f8f25";
+import { NUM_COLORS } from "../shared/data.js?v=06f8f25";
+import { h } from "../dom.js?v=06f8f25";
 
 export function mountTreasure(host, C) {
   const { w, h: H, walls, signs } = C.data;

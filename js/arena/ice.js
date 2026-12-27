@@ -1,11 +1,11 @@
 // 囚人番号X：崩れる床 の 3D 画面
 //   ・海の上の氷の床。外がわから順にひび割れて（赤くなって）落ちる。人にぶつかると押せる
-import * as THREE from "./three.js?v=865230d";
-import { createStage, createActors, addDaylight } from "./stage.js?v=865230d";
-import { numbered, ring } from "./models.js?v=865230d";
-import { countdown, banner, topRight, flash, caughtOverlay, unlockOnTouch } from "./common.js?v=865230d";
-import * as sound from "./sound.js?v=865230d";
-import { NUM_COLORS } from "../shared/data.js?v=865230d";
+import * as THREE from "./three.js?v=06f8f25";
+import { createStage, createActors, addDaylight } from "./stage.js?v=06f8f25";
+import { numbered, ring } from "./models.js?v=06f8f25";
+import { countdown, banner, topRight, flash, caughtOverlay, unlockOnTouch } from "./common.js?v=06f8f25";
+import * as sound from "./sound.js?v=06f8f25";
+import { NUM_COLORS } from "../shared/data.js?v=06f8f25";
 
 export function mountIce(host, C) {
   const { w, h: H } = C.data;

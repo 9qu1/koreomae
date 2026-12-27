@@ -1,7 +1,7 @@
 // 囚人番号X：3D の課題の画面の上に重ねるもの（よーいの数字・役の知らせ・ボタン・音のオンオフ）
-import { h } from "../dom.js?v=865230d";
-import { START_SEC, TICK_MS } from "../shared/data.js?v=865230d";
-import * as sound from "./sound.js?v=865230d";
+import { h } from "../dom.js?v=06f8f25";
+import { START_SEC, TICK_MS } from "../shared/data.js?v=06f8f25";
+import * as sound from "./sound.js?v=06f8f25";
 
 const START_TICKS = Math.round((START_SEC * 1000) / TICK_MS);
 

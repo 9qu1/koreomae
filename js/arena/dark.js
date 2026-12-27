@@ -3,14 +3,14 @@
 //   ・鬼が近いと、画面のふちが赤く脈打って心臓の音（逃げる人だけ）
 //   ・捕まると、その人の画面にだけ鬼の顔が出る（「おどかし弱め」なら顔と音なし）
 //   ★鬼が何番かは、この画面には出さない（結果で出る）
-import * as THREE from "./three.js?v=865230d";
-import { createStage, createActors, buildWalls } from "./stage.js?v=865230d";
-import { prisoner, oni, ring, glow } from "./models.js?v=865230d";
-import { countdown, banner, actionButton, topRight, flash, caughtOverlay, unlockOnTouch } from "./common.js?v=865230d";
-import * as sound from "./sound.js?v=865230d";
-import * as store from "../store.js?v=865230d";
-import { TICK_MS } from "../shared/data.js?v=865230d";
-import { h } from "../dom.js?v=865230d";
+import * as THREE from "./three.js?v=06f8f25";
+import { createStage, createActors, buildWalls } from "./stage.js?v=06f8f25";
+import { prisoner, oni, ring, glow } from "./models.js?v=06f8f25";
+import { countdown, banner, actionButton, topRight, flash, caughtOverlay, unlockOnTouch } from "./common.js?v=06f8f25";
+import * as sound from "./sound.js?v=06f8f25";
+import * as store from "../store.js?v=06f8f25";
+import { TICK_MS } from "../shared/data.js?v=06f8f25";
+import { h } from "../dom.js?v=06f8f25";
 
 const SEE_DARK = 2.3; // ライトなし
 const SEE_LIGHT = 5.5; // ライトあり

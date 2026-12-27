@@ -1,13 +1,13 @@
 // 囚人番号X：看守がふりむいた の 3D 画面
 //   ・長い中庭。いちばん奥に看守。看守が後ろを向いているあいだだけ進める
 //   ・振り向いているときに動くとスタートに戻される（サーバーが判定）
-import * as THREE from "./three.js?v=865230d";
-import { createStage, createActors, addDaylight } from "./stage.js?v=865230d";
-import { numbered, guard, ring } from "./models.js?v=865230d";
-import { countdown, banner, topRight, flash, unlockOnTouch } from "./common.js?v=865230d";
-import * as sound from "./sound.js?v=865230d";
-import { NUM_COLORS } from "../shared/data.js?v=865230d";
-import { h } from "../dom.js?v=865230d";
+import * as THREE from "./three.js?v=06f8f25";
+import { createStage, createActors, addDaylight } from "./stage.js?v=06f8f25";
+import { numbered, guard, ring } from "./models.js?v=06f8f25";
+import { countdown, banner, topRight, flash, unlockOnTouch } from "./common.js?v=06f8f25";
+import * as sound from "./sound.js?v=06f8f25";
+import { NUM_COLORS } from "../shared/data.js?v=06f8f25";
+import { h } from "../dom.js?v=06f8f25";
 
 export function mountRedlight(host, C) {
   const { w, h: H, goalY, startY } = C.data;

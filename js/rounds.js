@@ -2,9 +2,9 @@
 //   C（app.js が渡す）: { m: 試合の view, me, round, nameOf(id), others: 自分以外の人, nums, myNum,
 //                        submit(input, { onFail }), arts(idx) → Promise<{num: 絵}>, openModal(el), toast(msg) }
 //   ★結果は番号だけで出す（名前で出るのは「一番〇〇な人」の投票の相手だけ）
-import { h, toast } from "./dom.js?v=865230d";
-import { createPad, artCanvas, drawArt, replay } from "./pad.js?v=865230d";
-import { QBOX_MAX, TOWER_MAX, NUM_COLORS, BLEND_SPOTS, ODD_HINT_MAX, LIE_MAX, LETTER_MAX, LETTER_COUNT } from "./shared/data.js?v=865230d";
+import { h, toast } from "./dom.js?v=06f8f25";
+import { createPad, artCanvas, drawArt, replay } from "./pad.js?v=06f8f25";
+import { QBOX_MAX, TOWER_MAX, NUM_COLORS, BLEND_SPOTS, ODD_HINT_MAX, LIE_MAX, LETTER_MAX, LETTER_COUNT } from "./shared/data.js?v=06f8f25";
 
 // 3D の課題は、その課題になったときだけ読み込む（three.js が大きいので）
 // ★後から読み込む部品にも、このファイルと同じ版の印（?v=）を付ける（GitHub Pages が古い部品を返して版が混ざらないように）

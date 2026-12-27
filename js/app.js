@@ -2,13 +2,13 @@
 //   ★サーバーから届くのは「その人から見た部屋」だけ。ほかの人の番号は発表まで届かない
 //   ★届くたびに全部を作り直さない: 場所ごとに「鍵」を作り、鍵が変わったときだけ作り直す
 //     （描きかけの絵・書きかけの文・開いた選択を消さないため。メモ realtime-sync-always-required の19）
-import { h, add, $, $$, clear, toast, copyText } from "./dom.js?v=865230d";
-import * as store from "./store.js?v=865230d";
-import { createRoomClient } from "./net.js?v=865230d";
-import { ROUNDS, mailLine } from "./rounds.js?v=865230d";
-import { createMovie } from "./movie.js?v=865230d";
-import { howtoCard, createShowcase } from "./howto.js?v=865230d";
-import * as D from "./shared/data.js?v=865230d";
+import { h, add, $, $$, clear, toast, copyText } from "./dom.js?v=06f8f25";
+import * as store from "./store.js?v=06f8f25";
+import { createRoomClient } from "./net.js?v=06f8f25";
+import { ROUNDS, mailLine } from "./rounds.js?v=06f8f25";
+import { createMovie } from "./movie.js?v=06f8f25";
+import { howtoCard, createShowcase } from "./howto.js?v=06f8f25";
+import * as D from "./shared/data.js?v=06f8f25";
 
 const BASE = location.origin + location.pathname.replace(/[^/]*$/, "");
 /** 課題の並びをまぜる（欲ばり金庫はサーバーがいつも最後にする） */
@@ -345,7 +345,7 @@ function renderLobby() {
     const bots = h("button", { type: "button", class: "btn ghost", id: "dev-bots" }, "🤖 仮のプレイヤーを3人足す（手元だけ）");
     bots.addEventListener("click", async () => {
       bots.disabled = true;
-      const mod = await import("./devbots.js?v=865230d");
+      const mod = await import("./devbots.js?v=06f8f25");
       mod.addBots(V.code, Math.min(3, D.MAX_PLAYERS - count), V.members.map(x => x.name));
     });
     main.append(h("div", { class: "row-btns" }, bots));
